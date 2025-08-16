@@ -53,7 +53,7 @@ pub const runtime = switch (build_config.artifact) {
 pub const App = runtime.App;
 pub const Surface = runtime.Surface;
 
-/// Runtime is the runtime to use for Ghostty. All runtimes do not provide
+/// Runtime is the runtime to use for Lumix. All runtimes do not provide
 /// equivalent feature sets.
 pub const Runtime = enum {
     /// Will not produce an executable at all when `zig build` is called.
@@ -74,8 +74,8 @@ pub const Runtime = enum {
         if (target.os.tag == .linux) return .@"gtk-ng";
 
         // Otherwise, we do NONE so we don't create an exe and we
-        // create libghostty. On macOS, Xcode is used to build the app
-        // that links to libghostty.
+        // create liblumix. On macOS, Xcode is used to build the app
+        // that links to liblumix.
         return .none;
     }
 };

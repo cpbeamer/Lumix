@@ -4,9 +4,9 @@ const assert = std.debug.assert;
 const ziglyph = @import("ziglyph");
 const lut = @import("lut.zig");
 
-/// The lookup tables for Ghostty.
+/// The lookup tables for Lumix.
 pub const table = table: {
-    // This is only available after running main() below as part of the Ghostty
+    // This is only available after running main() below as part of the Lumix
     // build.zig, but due to Zig's lazy analysis we can still reference it here.
     const generated = @import("unicode_tables").Tables(Properties);
     const Tables = lut.Tables(Properties);
@@ -17,13 +17,13 @@ pub const table = table: {
     };
 };
 
-/// Property set per codepoint that Ghostty cares about.
+/// Property set per codepoint that Lumix cares about.
 ///
 /// Adding to this lets you find new properties but also potentially makes
 /// our lookup tables less efficient. Any changes to this should run the
 /// benchmarks in src/bench to verify that we haven't regressed.
 pub const Properties = struct {
-    /// Codepoint width. We clamp to [0, 2] since Ghostty handles control
+    /// Codepoint width. We clamp to [0, 2] since Lumix handles control
     /// characters and we max out at 2 for wide characters (i.e. 3-em dash
     /// becomes a 2-em dash).
     width: u2 = 0,
@@ -59,7 +59,7 @@ pub const Properties = struct {
 };
 
 /// Possible grapheme boundary classes. This isn't an exhaustive list:
-/// we omit control, CR, LF, etc. because in Ghostty's usage that are
+/// we omit control, CR, LF, etc. because in Lumix's usage that are
 /// impossible because they're handled by the terminal.
 pub const GraphemeBoundaryClass = enum(u4) {
     invalid,

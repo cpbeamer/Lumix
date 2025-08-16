@@ -9,7 +9,7 @@ const table = props.table;
 /// This function does NOT work with control characters. Control characters,
 /// line feeds, and carriage returns are expected to be filtered out before
 /// calling this function. This is because this function is tuned for
-/// Ghostty.
+/// Lumix.
 pub fn graphemeBreak(cp1: u21, cp2: u21, state: *BreakState) bool {
     const value = Precompute.data[
         (Precompute.Key{
@@ -85,7 +85,7 @@ fn graphemeBreakClass(
     }
 
     // These two properties are ignored because they're not relevant to
-    // Ghostty -- they're filtered out before checking grapheme boundaries.
+    // Lumix -- they're filtered out before checking grapheme boundaries.
     // GB3: CR x LF
     // GB4: Control
 

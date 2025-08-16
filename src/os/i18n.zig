@@ -6,7 +6,7 @@ const log = std.log.scoped(.i18n);
 
 /// Supported locales for the application. This must be kept up to date
 /// with the translations available in the `po/` directory; this is used
-/// by our build process as well runtime libghostty APIs.
+/// by our build process as well runtime liblumix APIs.
 ///
 /// The order also matters. For incomplete locale information (i.e. only
 /// a language code available), the first match is used. For example, if
@@ -24,7 +24,7 @@ const log = std.log.scoped(.i18n);
 ///   3. Most preferred locale for a language without a country code.
 ///
 /// Note for "most common" locales, this is subjective and based on
-/// the perceived userbase of Ghostty, which may not be representative
+/// the perceived userbase of Lumix, which may not be representative
 /// of general populations or global language distribution. Also note
 /// that ordering may be weird when we first merge a new locale since
 /// we don't have a good way to determine this. We can always reorder
@@ -71,7 +71,7 @@ pub const InitError = error{
 /// This calls `bindtextdomain` for gettext with the proper directory
 /// of translations. This does NOT call `textdomain` as we don't
 /// want to set the domain for the entire application since this is also
-/// used by libghostty.
+/// used by liblumix.
 pub fn init(resources_dir: []const u8) InitError!void {
     if (comptime !build_config.i18n) return;
 
@@ -102,13 +102,13 @@ pub fn init(resources_dir: []const u8) InitError!void {
 /// `gettext` (`_`) calls to look up translations for our application.
 ///
 /// This should only be called for apprts that are fully owning the
-/// Ghostty application. This should not be called for libghostty users.
+/// Lumix application. This should not be called for liblumix users.
 pub fn initGlobalDomain() error{OutOfMemory}!void {
     if (comptime !build_config.i18n) return;
     _ = textdomain(build_config.bundle_id) orelse return error.OutOfMemory;
 }
 
-/// Translate a message for the Ghostty domain.
+/// Translate a message for the Lumix domain.
 pub fn _(msgid: [*:0]const u8) [*:0]const u8 {
     if (comptime !build_config.i18n) return msgid;
     return dgettext(build_config.bundle_id, msgid);

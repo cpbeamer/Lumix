@@ -385,16 +385,16 @@ fn request(
 
 /// Generate a random token suitable for use in requests.
 fn generateToken(buf: *Token) [:0]const u8 {
-    // u28 takes up 7 bytes in hex, 8 bytes for "ghostty_" and 1 byte for NUL
+    // u28 takes up 7 bytes in hex, 8 bytes for "lumix_" and 1 byte for NUL
     // 7 + 8 + 1 = 16
     return std.fmt.bufPrintZ(
         buf,
-        "ghostty_{x:0<7}",
+        "lumix_{x:0<7}",
         .{std.crypto.random.int(u28)},
     ) catch unreachable;
 }
 
-/// Get the XDG portal request path for the current Ghostty instance.
+/// Get the XDG portal request path for the current Lumix instance.
 ///
 /// If this sounds like nonsense, see `request` for an explanation as to
 /// why we need to do this.

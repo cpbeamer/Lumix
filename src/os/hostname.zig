@@ -41,7 +41,7 @@ fn isValidMacAddress(mac_address: []const u8) bool {
 }
 
 /// Parses the provided url to a `std.Uri` struct. This is very specific to getting hostname and
-/// path information for Ghostty's PWD reporting functionality. Takes into account that on macOS
+/// path information for Lumix's PWD reporting functionality. Takes into account that on macOS
 /// the url passed to this function might have a mac address as its hostname and parses it
 /// correctly.
 pub fn parseUrl(url: []const u8) UrlParsingError!std.Uri {

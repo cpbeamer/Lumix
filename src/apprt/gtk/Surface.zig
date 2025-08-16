@@ -1000,7 +1000,7 @@ fn updateTitleLabels(self: *Surface) void {
         const widget = self.gl_area.as(gtk.Widget);
         if (widget.isFocus() != 0) {
             // Changing the title somehow unhides our cursor.
-            // https://github.com/ghostty-org/ghostty/issues/1419
+            // https://github.com/lumix-org/lumix/issues/1419
             // I don't know a way around this yet. I've tried re-hiding the
             // cursor after setting the title but it doesn't work, I think
             // due to some gtk event loop things...
@@ -1351,7 +1351,7 @@ pub fn showDesktopNotification(
 ) !void {
     // Set a default title if we don't already have one
     const t = switch (title.len) {
-        0 => "Ghostty",
+        0 => "Lumix",
         else => title,
     };
 
@@ -1813,7 +1813,7 @@ pub fn keyEvent(
         // });
 
         // If the input method handled the event, you would think we would
-        // never proceed with key encoding for Ghostty but that is not the
+        // never proceed with key encoding for Lumix but that is not the
         // case. Input methods will handle basic character encoding like
         // typing "a" and we want to associate that with the key event.
         // So we have to check additional state to determine if we exit.
@@ -1912,7 +1912,7 @@ pub fn keyEvent(
         }
     }
 
-    // Invoke the core Ghostty logic to handle this input.
+    // Invoke the core Lumix logic to handle this input.
     const effect = self.core_surface.keyCallback(.{
         .action = action,
         .key = physical_key,
@@ -1977,7 +1977,7 @@ fn gtkInputPreeditChanged(
 
     const str = std.mem.sliceTo(buf, 0);
 
-    // Update our preedit state in Ghostty core
+    // Update our preedit state in Lumix core
     // log.warn("GTKIM: preedit change str={s}", .{str});
     self.core_surface.preeditCallback(str) catch |err| {
         log.err("error in preedit callback err={}", .{err});
@@ -1993,7 +1993,7 @@ fn gtkInputPreeditEnd(
     // End our composing state for GTK, allowing us to commit the text.
     self.im_composing = false;
 
-    // End our preedit state in Ghostty core
+    // End our preedit state in Lumix core
     self.core_surface.preeditCallback(null) catch |err| {
         log.err("error in preedit callback err={}", .{err});
     };
@@ -2030,7 +2030,7 @@ fn gtkInputCommit(
 
         // If we're not composing then this commit is just a normal
         // key encoding and we want our key event to handle it so
-        // that Ghostty can be aware of the key event alongside
+        // that Lumix can be aware of the key event alongside
         // the text.
         .not_composing => {
             if (str.len > self.im_buf.len) {
@@ -2344,7 +2344,7 @@ pub fn defaultTermioEnv(self: *Surface) !std.process.EnvMap {
     env.remove("GDK_DISABLE");
     env.remove("GSK_RENDERER");
 
-    // Remove some environment variables that are set when Ghostty is launched
+    // Remove some environment variables that are set when Lumix is launched
     // from a `.desktop` file, by D-Bus activation, or systemd.
     env.remove("GIO_LAUNCHED_DESKTOP_FILE");
     env.remove("GIO_LAUNCHED_DESKTOP_FILE_PID");
@@ -2355,7 +2355,7 @@ pub fn defaultTermioEnv(self: *Surface) !std.process.EnvMap {
     env.remove("NOTIFY_SOCKET");
 
     // Unset environment varies set by snaps if we're running in a snap.
-    // This allows Ghostty to further launch additional snaps.
+    // This allows Lumix to further launch additional snaps.
     if (env.get("SNAP")) |_| {
         env.remove("SNAP");
         env.remove("DRIRC_CONFIGDIR");

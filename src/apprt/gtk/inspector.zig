@@ -141,7 +141,7 @@ const Window = struct {
         self.window = .new(inspector.surface.app.app.as(gtk.Application));
         errdefer self.window.as(gtk.Window).destroy();
 
-        self.window.as(gtk.Window).setTitle(i18n._("Ghostty: Terminal Inspector"));
+        self.window.as(gtk.Window).setTitle(i18n._("Lumix: Terminal Inspector"));
         self.window.as(gtk.Window).setDefaultSize(1000, 600);
         self.window.as(gtk.Window).setIconName(build_config.bundle_id);
         self.window.as(gtk.Widget).addCssClass("window");

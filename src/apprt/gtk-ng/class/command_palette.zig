@@ -15,14 +15,14 @@ const Application = @import("application.zig").Application;
 const Window = @import("window.zig").Window;
 const Config = @import("config.zig").Config;
 
-const log = std.log.scoped(.gtk_ghostty_command_palette);
+const log = std.log.scoped(.gtk_lumix_command_palette);
 
 pub const CommandPalette = extern struct {
     const Self = @This();
     parent_instance: Parent,
     pub const Parent = adw.Bin;
     pub const getGObjectType = gobject.ext.defineClass(Self, .{
-        .name = "GhosttyCommandPalette",
+        .name = "LumixCommandPalette",
         .instanceInit = &init,
         .classInit = &Class.init,
         .parent_class = &Class.parent,
@@ -311,7 +311,7 @@ const Command = extern struct {
     parent: Parent,
 
     pub const getGObjectType = gobject.ext.defineClass(Self, .{
-        .name = "GhosttyCommand",
+        .name = "LumixCommand",
         .instanceInit = &init,
         .classInit = Class.init,
         .parent_class = &Class.parent,

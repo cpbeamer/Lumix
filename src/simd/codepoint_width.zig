@@ -1,11 +1,11 @@
 const std = @import("std");
 
 // vt.cpp
-extern "c" fn ghostty_simd_codepoint_width(u32) i8;
+extern "c" fn lumix_simd_codepoint_width(u32) i8;
 
 pub fn codepointWidth(cp: u32) i8 {
     //return @import("ziglyph").display_width.codePointWidth(@intCast(cp), .half);
-    return ghostty_simd_codepoint_width(cp);
+    return lumix_simd_codepoint_width(cp);
 }
 
 test "codepointWidth basic" {

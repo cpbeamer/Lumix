@@ -32,14 +32,14 @@ const Window = @import("window.zig").Window;
 const WeakRef = @import("../weak_ref.zig").WeakRef;
 const InspectorWindow = @import("inspector_window.zig").InspectorWindow;
 
-const log = std.log.scoped(.gtk_ghostty_surface);
+const log = std.log.scoped(.gtk_lumix_surface);
 
 pub const Surface = extern struct {
     const Self = @This();
     parent_instance: Parent,
     pub const Parent = adw.Bin;
     pub const getGObjectType = gobject.ext.defineClass(Self, .{
-        .name = "GhosttySurface",
+        .name = "LumixSurface",
         .instanceInit = &init,
         .classInit = &Class.init,
         .parent_class = &Class.parent,
@@ -400,7 +400,7 @@ pub const Surface = extern struct {
         mouse_hover_url: ?[:0]const u8 = null,
 
         /// The current working directory. This has to be reported externally,
-        /// usually by shell integration which then talks to libghostty
+        /// usually by shell integration which then talks to liblumix
         /// which triggers this property.
         ///
         /// If this is set prior to initialization then the surface will
@@ -447,7 +447,7 @@ pub const Surface = extern struct {
         // eventually.
         core_surface: ?*CoreSurface = null,
 
-        /// Cached metrics for libghostty callbacks
+        /// Cached metrics for liblumix callbacks
         size: apprt.SurfaceSize,
         cursor_pos: apprt.CursorPos,
 
@@ -530,7 +530,7 @@ pub const Surface = extern struct {
         }
     }
 
-    /// Force the surface to redraw itself. Ghostty often will only redraw
+    /// Force the surface to redraw itself. Lumix often will only redraw
     /// the terminal in reaction to internal changes. If there are external
     /// events that invalidate the surface, such as the widget moving parents,
     /// then we should force a redraw.
@@ -812,7 +812,7 @@ pub const Surface = extern struct {
             // });
 
             // If the input method handled the event, you would think we would
-            // never proceed with key encoding for Ghostty but that is not the
+            // never proceed with key encoding for Lumix but that is not the
             // case. Input methods will handle basic character encoding like
             // typing "a" and we want to associate that with the key event.
             // So we have to check additional state to determine if we exit.
@@ -911,7 +911,7 @@ pub const Surface = extern struct {
             }
         }
 
-        // Invoke the core Ghostty logic to handle this input.
+        // Invoke the core Lumix logic to handle this input.
         const surface = priv.core_surface orelse return false;
         const effect = surface.keyCallback(.{
             .action = action,
@@ -1045,7 +1045,7 @@ pub const Surface = extern struct {
     }
 
     //---------------------------------------------------------------
-    // Libghostty Callbacks
+    // Liblumix Callbacks
 
     pub fn close(self: *Self) void {
         signals.@"close-request".impl.emit(
@@ -1069,7 +1069,7 @@ pub const Surface = extern struct {
         );
 
         // If we have the noop child exited overlay then we don't do anything
-        // for child exited. The false return will force libghostty to show
+        // for child exited. The false return will force liblumix to show
         // the normal text-based message.
         if (comptime @hasDecl(ChildExited, "noop")) {
             return false;
@@ -1155,7 +1155,7 @@ pub const Surface = extern struct {
         env.remove("GDK_DISABLE");
         env.remove("GSK_RENDERER");
 
-        // Remove some environment variables that are set when Ghostty is launched
+        // Remove some environment variables that are set when Lumix is launched
         // from a `.desktop` file, by D-Bus activation, or systemd.
         env.remove("GIO_LAUNCHED_DESKTOP_FILE");
         env.remove("GIO_LAUNCHED_DESKTOP_FILE_PID");
@@ -1166,7 +1166,7 @@ pub const Surface = extern struct {
         env.remove("NOTIFY_SOCKET");
 
         // Unset environment varies set by snaps if we're running in a snap.
-        // This allows Ghostty to further launch additional snaps.
+        // This allows Lumix to further launch additional snaps.
         if (env.get("SNAP")) |_| {
             env.remove("SNAP");
             env.remove("DRIRC_CONFIGDIR");
@@ -1883,7 +1883,7 @@ pub const Surface = extern struct {
     }
 
     /// The focus callback must be triggered on an idle loop source because
-    /// there are actions within libghostty callbacks (such as showing close
+    /// there are actions within liblumix callbacks (such as showing close
     /// confirmation dialogs) that can trigger focus loss and cause a deadlock
     /// because the lock may be held during the callback.
     ///
@@ -2156,7 +2156,7 @@ pub const Surface = extern struct {
         defer glib.free(buf);
         const str = std.mem.sliceTo(buf, 0);
 
-        // Update our preedit state in Ghostty core
+        // Update our preedit state in Lumix core
         // log.warn("GTKIM: preedit change str={s}", .{str});
         surface.preeditCallback(str) catch |err| {
             log.warn(
@@ -2176,7 +2176,7 @@ pub const Surface = extern struct {
         const priv = self.private();
         priv.im_composing = false;
 
-        // End our preedit state in Ghostty core
+        // End our preedit state in Lumix core
         const surface = priv.core_surface orelse return;
         surface.preeditCallback(null) catch |err| {
             log.warn("error in preedit callback err={}", .{err});
@@ -2215,7 +2215,7 @@ pub const Surface = extern struct {
 
             // If we're not composing then this commit is just a normal
             // key encoding and we want our key event to handle it so
-            // that Ghostty can be aware of the key event alongside
+            // that Lumix can be aware of the key event alongside
             // the text.
             .not_composing => {
                 if (str.len > priv.im_buf.len) {
@@ -2682,7 +2682,7 @@ pub const Surface = extern struct {
 
         pub const getGObjectType = gobject.ext.defineBoxed(
             Size,
-            .{ .name = "GhosttySurfaceSize" },
+            .{ .name = "LumixSurfaceSize" },
         );
     };
 };

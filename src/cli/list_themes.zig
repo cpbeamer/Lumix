@@ -1,7 +1,7 @@
 const std = @import("std");
 const inputpkg = @import("../input.zig");
 const args = @import("args.zig");
-const Action = @import("ghostty.zig").Action;
+const Action = @import("lumix.zig").Action;
 const Config = @import("../config/Config.zig");
 const themepkg = @import("../config/theme.zig");
 const tui = @import("tui.zig");
@@ -63,7 +63,7 @@ const ThemeListElement = struct {
 };
 
 /// The `list-themes` command is used to preview or list all the available
-/// themes for Ghostty.
+/// themes for Lumix.
 ///
 /// If this command is run from a TTY, a TUI preview of the themes will be
 /// shown. While in the preview, `F1` will bring up a help screen and `ESC` will
@@ -76,19 +76,19 @@ const ThemeListElement = struct {
 ///
 /// Two different directories will be searched for themes.
 ///
-/// The first directory is the `themes` subdirectory of your Ghostty
-/// configuration directory. This is `$XDG_CONFIG_HOME/ghostty/themes` or
-/// `~/.config/ghostty/themes`.
+/// The first directory is the `themes` subdirectory of your Lumix
+/// configuration directory. This is `$XDG_CONFIG_HOME/lumix/themes` or
+/// `~/.config/lumix/themes`.
 ///
-/// The second directory is the `themes` subdirectory of the Ghostty resources
-/// directory. Ghostty ships with a multitude of themes that will be installed
+/// The second directory is the `themes` subdirectory of the Lumix resources
+/// directory. Lumix ships with a multitude of themes that will be installed
 /// into this directory. On macOS, this directory is the
-/// `Ghostty.app/Contents/Resources/ghostty/themes`. On Linux, this directory
-/// is the `share/ghostty/themes` (wherever you installed the Ghostty "share"
-/// directory). If you're running Ghostty from the source, this is the
-/// `zig-out/share/ghostty/themes` directory.
+/// `Lumix.app/Contents/Resources/lumix/themes`. On Linux, this directory
+/// is the `share/lumix/themes` (wherever you installed the Lumix "share"
+/// directory). If you're running Lumix from the source, this is the
+/// `zig-out/share/lumix/themes` directory.
 ///
-/// You can also set the `GHOSTTY_RESOURCES_DIR` environment variable to point
+/// You can also set the `LUMIX_RESOURCES_DIR` environment variable to point
 /// to the resources directory.
 ///
 /// Flags:
@@ -117,8 +117,8 @@ pub fn run(gpa_alloc: std.mem.Allocator) !u8 {
 
     const resources_dir = global_state.resources_dir.app();
     if (resources_dir == null)
-        try stderr.print("Could not find the Ghostty resources directory. Please ensure " ++
-            "that Ghostty is installed correctly.\n", .{});
+        try stderr.print("Could not find the Lumix resources directory. Please ensure " ++
+            "that Lumix is installed correctly.\n", .{});
 
     var count: usize = 0;
 
@@ -220,6 +220,7 @@ const Preview = struct {
         search,
         save,
     },
+    applied_theme: ?[]const u8,
     color_scheme: vaxis.Color.Scheme,
     text_input: vaxis.widgets.TextInput,
 
@@ -240,6 +241,7 @@ const Preview = struct {
             .mode = .normal,
             .color_scheme = .light,
             .text_input = vaxis.widgets.TextInput.init(allocator, &self.vx.unicode),
+            .applied_theme = null,
         };
 
         for (0..themes.len) |i| {
@@ -253,6 +255,9 @@ const Preview = struct {
         const allocator = self.allocator;
         self.filtered.deinit();
         self.text_input.deinit();
+        if (self.applied_theme) |theme| {
+            allocator.free(theme);
+        }
         self.vx.deinit(allocator, self.tty.anyWriter());
         self.tty.deinit();
         allocator.destroy(self);
@@ -267,7 +272,7 @@ const Preview = struct {
         try loop.start();
 
         try self.vx.enterAltScreen(self.tty.anyWriter());
-        try self.vx.setTitle(self.tty.anyWriter(), "👻 Ghostty Theme Preview 👻");
+        try self.vx.setTitle(self.tty.anyWriter(), "👻 Lumix Theme Preview 👻");
         try self.vx.queryTerminal(self.tty.anyWriter(), 1 * std.time.ns_per_s);
         try self.vx.setMouseMode(self.tty.anyWriter(), true);
         if (self.vx.caps.color_scheme_updates)
@@ -288,6 +293,85 @@ const Preview = struct {
             try self.vx.render(buffered.writer().any());
             try buffered.flush();
         }
+    }
+
+    fn applyTheme(self: *Preview, alloc: std.mem.Allocator) !void {
+        if (self.filtered.items.len == 0) return;
+        
+        const theme = self.themes[self.filtered.items[self.current]];
+        
+        // Get the config file path
+        const config_path = try Config.preferredDefaultFilePath(alloc);
+        defer alloc.free(config_path);
+        
+        // Read existing config file content
+        const file = std.fs.openFileAbsolute(config_path, .{}) catch |err| switch (err) {
+            error.FileNotFound => {
+                // Create the config file if it doesn't exist
+                const dir_path = std.fs.path.dirname(config_path) orelse return error.InvalidPath;
+                std.fs.makeDirAbsolute(dir_path) catch |e| switch (e) {
+                    error.PathAlreadyExists => {},
+                    else => return e,
+                };
+                
+                // Write a new config file with just the theme
+                const content = try std.fmt.allocPrint(alloc, "theme = {s}\n", .{theme.theme});
+                defer alloc.free(content);
+                
+                try std.fs.cwd().writeFile(.{ .sub_path = config_path, .data = content });
+                self.applied_theme = try alloc.dupe(u8, theme.theme);
+                self.mode = .save;
+                return;
+            },
+            else => return err,
+        };
+        defer file.close();
+        
+        const file_size = try file.getEndPos();
+        const content = try alloc.alloc(u8, file_size);
+        defer alloc.free(content);
+        _ = try file.read(content);
+        
+        // Check if theme line already exists
+        var has_theme_line = false;
+        var new_content = std.ArrayList(u8).init(alloc);
+        defer new_content.deinit();
+        
+        var lines = std.mem.split(u8, content, "\n");
+        while (lines.next()) |line| {
+            // Skip existing theme lines
+            if (std.mem.startsWith(u8, std.mem.trimLeft(u8, line, " \t"), "theme")) {
+                if (!has_theme_line) {
+                    // Replace with new theme line
+                    try new_content.appendSlice("theme = ");
+                    try new_content.appendSlice(theme.theme);
+                    try new_content.appendSlice("\n");
+                    has_theme_line = true;
+                }
+            } else {
+                try new_content.appendSlice(line);
+                if (lines.rest().len > 0) {
+                    try new_content.appendSlice("\n");
+                }
+            }
+        }
+        
+        // If no theme line existed, add it at the end
+        if (!has_theme_line) {
+            if (new_content.items.len > 0 and new_content.items[new_content.items.len - 1] != '\n') {
+                try new_content.appendSlice("\n");
+            }
+            try new_content.appendSlice("theme = ");
+            try new_content.appendSlice(theme.theme);
+            try new_content.appendSlice("\n");
+        }
+        
+        // Write the updated config back
+        try std.fs.cwd().writeFile(.{ .sub_path = config_path, .data = new_content.items });
+        
+        // Store the applied theme name and show save mode
+        self.applied_theme = try alloc.dupe(u8, theme.theme);
+        self.mode = .save;
     }
 
     fn updateFiltered(self: *Preview) !void {
@@ -405,7 +489,7 @@ const Preview = struct {
                         if (key.matches('/', .{}))
                             self.mode = .search;
                         if (key.matchesAny(&.{ vaxis.Key.enter, vaxis.Key.kp_enter }, .{}))
-                            self.mode = .save;
+                            try self.applyTheme(alloc);
                         if (key.matchesAny(&.{ 'x', '/' }, .{ .ctrl = true })) {
                             self.text_input.buf.clearRetainingCapacity();
                             try self.updateFiltered();
@@ -463,8 +547,14 @@ const Preview = struct {
                     .save => {
                         if (key.matches('q', .{}))
                             self.should_quit = true;
-                        if (key.matchesAny(&.{ vaxis.Key.escape, vaxis.Key.enter, vaxis.Key.kp_enter }, .{}))
+                        if (key.matchesAny(&.{ vaxis.Key.escape, vaxis.Key.enter, vaxis.Key.kp_enter }, .{})) {
                             self.mode = .normal;
+                            // Clear the applied theme when leaving save mode
+                            if (self.applied_theme) |theme| {
+                                self.allocator.free(theme);
+                                self.applied_theme = null;
+                            }
+                        }
                     },
                 }
             },
@@ -709,7 +799,7 @@ const Preview = struct {
                     .{ .keys = "End", .help = "Go to the end of the list." },
                     .{ .keys = "/", .help = "Start search." },
                     .{ .keys = "^X, ^/", .help = "Clear search." },
-                    .{ .keys = "⏎", .help = "Save theme or close search window." },
+                    .{ .keys = "⏎", .help = "Apply selected theme to config." },
                 };
 
                 for (key_help, 0..) |help, captured_i| {
@@ -761,10 +851,8 @@ const Preview = struct {
                 self.text_input.drawWithStyle(child, self.ui_standard());
             },
             .save => {
-                const theme = self.themes[self.filtered.items[self.current]];
-
                 const width = 90;
-                const height = 12;
+                const height = if (self.applied_theme != null) 8 else 12;
                 const child = win.child(
                     .{
                         .x_off = win.width / 2 -| width / 2,
@@ -780,29 +868,57 @@ const Preview = struct {
 
                 child.fill(.{ .style = self.ui_standard() });
 
-                const save_instructions = [_][]const u8{
-                    "To apply this theme, add the following line to your Ghostty configuration:",
-                    "",
-                    try std.fmt.allocPrint(alloc, "theme = {s}", .{theme.theme}),
-                    "",
-                    "Save the configuration file and then reload it to apply the new theme.",
-                    "For more details on configuration and themes, visit the Ghostty documentation:",
-                    "",
-                    "https://ghostty.org/docs/config/reference",
-                };
+                if (self.applied_theme) |applied_theme| {
+                    // Show success message
+                    const success_messages = [_][]const u8{
+                        try std.fmt.allocPrint(alloc, "Theme '{s}' has been applied to your configuration!", .{applied_theme}),
+                        "",
+                        "The theme has been saved to your config file.",
+                        "Reload the configuration to see the changes:",
+                        "",
+                        "Press Cmd+Shift+, (macOS) or Ctrl+Shift+, (other platforms)",
+                    };
 
-                for (save_instructions, 0..) |instruction, captured_i| {
-                    const i: u16 = @intCast(captured_i);
-                    _ = child.printSegment(
-                        .{
-                            .text = instruction,
-                            .style = self.ui_standard(),
-                        },
-                        .{
-                            .row_offset = i + 1,
-                            .col_offset = 2,
-                        },
-                    );
+                    for (success_messages, 0..) |message, captured_i| {
+                        const i: u16 = @intCast(captured_i);
+                        _ = child.printSegment(
+                            .{
+                                .text = message,
+                                .style = self.ui_standard(),
+                            },
+                            .{
+                                .row_offset = i + 1,
+                                .col_offset = 2,
+                            },
+                        );
+                    }
+                } else {
+                    // Show original instructions (fallback)
+                    const theme = self.themes[self.filtered.items[self.current]];
+                    const save_instructions = [_][]const u8{
+                        "To apply this theme, add the following line to your Lumix configuration:",
+                        "",
+                        try std.fmt.allocPrint(alloc, "theme = {s}", .{theme.theme}),
+                        "",
+                        "Save the configuration file and then reload it to apply the new theme.",
+                        "For more details on configuration and themes, visit the Lumix documentation:",
+                        "",
+                        "https://lumix.org/docs/config/reference",
+                    };
+
+                    for (save_instructions, 0..) |instruction, captured_i| {
+                        const i: u16 = @intCast(captured_i);
+                        _ = child.printSegment(
+                            .{
+                                .text = instruction,
+                                .style = self.ui_standard(),
+                            },
+                            .{
+                                .row_offset = i + 1,
+                                .col_offset = 2,
+                            },
+                        );
+                    }
                 }
             },
         }
@@ -1505,14 +1621,14 @@ const Preview = struct {
                 }
                 _ = child.print(
                     &.{
-                        .{ .text = "ghostty ", .style = color6 },
+                        .{ .text = "lumix ", .style = color6 },
                         .{ .text = "on ", .style = standard },
                         .{ .text = " main ", .style = color4 },
                         .{ .text = "[+] ", .style = color1 },
                         .{ .text = "via ", .style = standard },
                         .{ .text = " v0.13.0 ", .style = color3 },
                         .{ .text = "via ", .style = standard },
-                        .{ .text = "  impure (ghostty-env)", .style = color4 },
+                        .{ .text = "  impure (lumix-env)", .style = color4 },
                     },
                     .{
                         .row_offset = 22,

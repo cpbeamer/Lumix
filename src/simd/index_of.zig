@@ -1,14 +1,14 @@
 const std = @import("std");
 const builtin = @import("builtin");
 
-extern "c" fn ghostty_simd_index_of(
+extern "c" fn lumix_simd_index_of(
     needle: u8,
     input: [*]const u8,
     count: usize,
 ) usize;
 
 pub fn indexOf(input: []const u8, needle: u8) ?usize {
-    const result = ghostty_simd_index_of(needle, input.ptr, input.len);
+    const result = lumix_simd_index_of(needle, input.ptr, input.len);
     return if (result == input.len) null else result;
 }
 

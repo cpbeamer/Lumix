@@ -12,7 +12,7 @@ zig-cache/
 zig-out/
 /result*
 example/*.wasm
-test/ghostty
+test/lumix
 test/cases/**/*.actual.png
 flatpak/builddir/
 flatpak/repo/
@@ -20,6 +20,6 @@ flatpak/repo/
 glad.zip
 /Box_test.ppm
 /Box_test_diff.ppm
-/ghostty.qcow2
+/lumix.qcow2
 
 vgcore.*

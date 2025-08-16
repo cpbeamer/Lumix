@@ -1,7 +1,7 @@
 import Foundation
 import Cocoa
 import SwiftUI
-import GhosttyKit
+import LumixKit
 
 /// Controller for the "quick" terminal.
 class QuickTerminalController: BaseTerminalController {
@@ -13,7 +13,7 @@ class QuickTerminalController: BaseTerminalController {
     /// The current state of the quick terminal
     private(set) var visible: Bool = false
 
-    /// The previously running application when the terminal is shown. This is NEVER Ghostty.
+    /// The previously running application when the terminal is shown. This is NEVER Lumix.
     /// If this is set then when the quick terminal is animated out then we will restore this
     /// application to the front.
     private var previousApp: NSRunningApplication? = nil
@@ -32,21 +32,21 @@ class QuickTerminalController: BaseTerminalController {
     /// Non-nil if we have hidden dock state.
     private var hiddenDock: HiddenDock? = nil
 
-    /// The configuration derived from the Ghostty config so we don't need to rely on references.
+    /// The configuration derived from the Lumix config so we don't need to rely on references.
     private var derivedConfig: DerivedConfig
 
-    init(_ ghostty: Ghostty.App,
+    init(_ lumix: Lumix.App,
          position: QuickTerminalPosition = .top,
-         baseConfig base: Ghostty.SurfaceConfiguration? = nil,
-         surfaceTree tree: SplitTree<Ghostty.SurfaceView>? = nil
+         baseConfig base: Lumix.SurfaceConfiguration? = nil,
+         surfaceTree tree: SplitTree<Lumix.SurfaceView>? = nil
     ) {
         self.position = position
-        self.derivedConfig = DerivedConfig(ghostty.config)
+        self.derivedConfig = DerivedConfig(lumix.config)
 
         // Important detail here: we initialize with an empty surface tree so
         // that we don't start a terminal process. This gets started when the
         // first terminal is shown in `animateIn`.
-        super.init(ghostty, baseConfig: base, surfaceTree: .init())
+        super.init(lumix, baseConfig: base, surfaceTree: .init())
 
         // Setup our notifications for behaviors
         let center = NotificationCenter.default
@@ -58,23 +58,23 @@ class QuickTerminalController: BaseTerminalController {
         center.addObserver(
             self,
             selector: #selector(onToggleFullscreen(notification:)),
-            name: Ghostty.Notification.ghosttyToggleFullscreen,
+            name: Lumix.Notification.lumixToggleFullscreen,
             object: nil)
         center.addObserver(
             self,
-            selector: #selector(ghosttyConfigDidChange(_:)),
-            name: .ghosttyConfigDidChange,
+            selector: #selector(lumixConfigDidChange(_:)),
+            name: .lumixConfigDidChange,
             object: nil)
         center.addObserver(
             self,
             selector: #selector(closeWindow(_:)),
-            name: .ghosttyCloseWindow,
+            name: .lumixCloseWindow,
             object: nil
         )
         center.addObserver(
             self,
             selector: #selector(onNewTab),
-            name: Ghostty.Notification.ghosttyNewTab,
+            name: Lumix.Notification.lumixNewTab,
             object: nil)
     }
 
@@ -113,7 +113,7 @@ class QuickTerminalController: BaseTerminalController {
 
         // Setup our content
         window.contentView = NSHostingView(rootView: TerminalView(
-            ghostty: self.ghostty,
+            lumix: self.lumix,
             viewModel: self,
             delegate: self
         ))
@@ -203,7 +203,7 @@ class QuickTerminalController: BaseTerminalController {
 
     // MARK: Base Controller Overrides
 
-    override func surfaceTreeDidChange(from: SplitTree<Ghostty.SurfaceView>, to: SplitTree<Ghostty.SurfaceView>) {
+    override func surfaceTreeDidChange(from: SplitTree<Lumix.SurfaceView>, to: SplitTree<Lumix.SurfaceView>) {
         super.surfaceTreeDidChange(from: from, to: to)
 
         // If our surface tree is nil then we animate the window out. We
@@ -223,7 +223,7 @@ class QuickTerminalController: BaseTerminalController {
     }
 
     override func closeSurface(
-        _ node: SplitTree<Ghostty.SurfaceView>.Node,
+        _ node: SplitTree<Lumix.SurfaceView>.Node,
         withConfirmation: Bool = true
     ) {
         // If this isn't the root then we're dealing with a split closure.
@@ -290,8 +290,8 @@ class QuickTerminalController: BaseTerminalController {
         // tree can be empty if for example we run "exit" in the terminal and force
         // animate out.
         if surfaceTree.isEmpty,
-           let ghostty_app = ghostty.app {
-            let view = Ghostty.SurfaceView(ghostty_app, baseConfig: nil)
+           let lumix_app = lumix.app {
+            let view = Lumix.SurfaceView(lumix_app, baseConfig: nil)
             surfaceTree = SplitTree(view: view)
             focusedSurface = view
         }
@@ -388,9 +388,9 @@ class QuickTerminalController: BaseTerminalController {
                     NSApp.activate(ignoringOtherApps: true)
 
                     // This works around a really funky bug where if the terminal is
-                    // shown on a screen that has no other Ghostty windows, it takes
+                    // shown on a screen that has no other Lumix windows, it takes
                     // a few (variable) event loop ticks until we can actually focus it.
-                    // https://github.com/ghostty-org/ghostty/issues/2409
+                    // https://github.com/lumix-org/lumix/issues/2409
                     //
                     // We wait one event loop tick to try it because under the happy
                     // path (we have windows on this screen) it takes one event loop
@@ -508,7 +508,7 @@ class QuickTerminalController: BaseTerminalController {
             // Terminal.app more easily.
             window.backgroundColor = .white.withAlphaComponent(0.001)
 
-            ghostty_set_window_background_blur(ghostty.app, Unmanaged.passUnretained(window).toOpaque())
+            lumix_set_window_background_blur(lumix.app, Unmanaged.passUnretained(window).toOpaque())
         } else {
             window.isOpaque = true
             window.backgroundColor = .windowBackgroundColor
@@ -536,14 +536,14 @@ class QuickTerminalController: BaseTerminalController {
         showNoNewTabAlert()
     }
 
-    @IBAction func toggleGhosttyFullScreen(_ sender: Any) {
+    @IBAction func toggleLumixFullScreen(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.toggleFullscreen(surface: surface)
+        lumix.toggleFullscreen(surface: surface)
     }
 
     @IBAction func toggleTerminalInspector(_ sender: Any?) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.toggleTerminalInspector(surface: surface)
+        lumix.toggleTerminalInspector(surface: surface)
     }
 
     // MARK: Notifications
@@ -556,7 +556,7 @@ class QuickTerminalController: BaseTerminalController {
     }
 
     @objc private func onToggleFullscreen(notification: SwiftUI.Notification) {
-        guard let target = notification.object as? Ghostty.SurfaceView else { return }
+        guard let target = notification.object as? Lumix.SurfaceView else { return }
         guard target == self.focusedSurface else { return }
         onToggleFullscreen()
     }
@@ -583,15 +583,15 @@ class QuickTerminalController: BaseTerminalController {
         toggleFullscreen(mode: mode)
     }
 
-    @objc private func ghosttyConfigDidChange(_ notification: Notification) {
+    @objc private func lumixConfigDidChange(_ notification: Notification) {
         // We only care if the configuration is a global configuration, not a
         // surface-specific one.
         guard notification.object == nil else { return }
 
         // Get our managed configuration object out
         guard let config = notification.userInfo?[
-            Notification.Name.GhosttyConfigChangeKey
-        ] as? Ghostty.Config else { return }
+            Notification.Name.LumixConfigChangeKey
+        ] as? Lumix.Config else { return }
 
         // Update our derived config
         self.derivedConfig = DerivedConfig(config)
@@ -600,7 +600,7 @@ class QuickTerminalController: BaseTerminalController {
     }
 
     @objc private func onNewTab(notification: SwiftUI.Notification) {
-        guard let surfaceView = notification.object as? Ghostty.SurfaceView else { return }
+        guard let surfaceView = notification.object as? Lumix.SurfaceView else { return }
         guard let window = surfaceView.window else { return }
         guard window.windowController is QuickTerminalController else { return }
         // Tabs aren't supported with Quick Terminals or derivatives
@@ -622,7 +622,7 @@ class QuickTerminalController: BaseTerminalController {
             self.backgroundOpacity = 1.0
         }
 
-        init(_ config: Ghostty.Config) {
+        init(_ config: Lumix.Config) {
             self.quickTerminalScreen = config.quickTerminalScreen
             self.quickTerminalAnimationDuration = config.quickTerminalAnimationDuration
             self.quickTerminalAutoHide = config.quickTerminalAutoHide

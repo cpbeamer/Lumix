@@ -1,7 +1,7 @@
 {
-  "name": "ghostty example",
+  "name": "lumix example",
   "version": "0.1.0",
-  "description": "Example showing ghostty and wasm.",
+  "description": "Example showing lumix and wasm.",
   "source": "index.html",
   "browserslist": "> 0.5%, last 2 versions, not dead",
   "scripts": {

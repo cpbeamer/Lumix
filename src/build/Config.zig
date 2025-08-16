@@ -9,7 +9,7 @@ const apprt = @import("../apprt.zig");
 const font = @import("../font/main.zig");
 const rendererpkg = @import("../renderer.zig");
 const Command = @import("../Command.zig");
-const XCFramework = @import("GhosttyXCFramework.zig");
+const XCFramework = @import("LumixXCFramework.zig");
 const WasmTarget = @import("../os/wasm/target.zig").Target;
 
 const gtk = @import("gtk.zig");
@@ -40,8 +40,8 @@ sentry: bool = true,
 i18n: bool = true,
 wasm_shared: bool = true,
 
-/// Ghostty exe properties
-exe_entrypoint: ExeEntrypoint = .ghostty,
+/// Lumix exe properties
+exe_entrypoint: ExeEntrypoint = .lumix,
 version: std.SemanticVersion = .{ .major = 0, .minor = 0, .patch = 0 },
 
 /// Binary properties
@@ -187,7 +187,7 @@ pub fn init(b: *std.Build) !Config {
     };
 
     //---------------------------------------------------------------
-    // Ghostty Exe Properties
+    // Lumix Exe Properties
 
     const version_string = b.option(
         []const u8,
@@ -327,7 +327,7 @@ pub fn init(b: *std.Build) !Config {
     config.emit_terminfo = b.option(
         bool,
         "emit-terminfo",
-        "Install Ghostty terminfo source file",
+        "Install Lumix terminfo source file",
     ) orelse switch (target.result.os.tag) {
         .windows => true,
         else => switch (optimize) {
@@ -339,7 +339,7 @@ pub fn init(b: *std.Build) !Config {
     config.emit_termcap = b.option(
         bool,
         "emit-termcap",
-        "Install Ghostty termcap file",
+        "Install Lumix termcap file",
     ) orelse switch (optimize) {
         .Debug => true,
         .ReleaseSafe, .ReleaseFast, .ReleaseSmall => false,
@@ -512,7 +512,7 @@ pub fn osVersionMin(tag: std.Target.Os.Tag) ?std.Target.Query.OsVersion {
 // `b.standardTargetOptions()` returns a more specific cpu like `apple_a15`.
 //
 // This is used to workaround compilation issues on macOS.
-// (see for example https://github.com/mitchellh/ghostty/issues/1640).
+// (see for example https://github.com/mitchellh/lumix/issues/1640).
 pub fn genericMacOSTarget(
     b: *std.Build,
     arch: ?std.Target.Cpu.Arch,
@@ -534,10 +534,10 @@ pub fn genericMacOSTarget(
 ///
 /// Therefore, main.zig uses this to switch between the different entrypoints.
 pub const ExeEntrypoint = enum {
-    ghostty,
+    lumix,
     helpgen,
-    mdgen_ghostty_1,
-    mdgen_ghostty_5,
+    mdgen_lumix_1,
+    mdgen_lumix_5,
     webgen_config,
     webgen_actions,
     webgen_commands,

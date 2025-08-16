@@ -52,7 +52,7 @@ const adw_version = @import("adw_version.zig");
 
 pub const c = @cImport({
     // generated header files
-    @cInclude("ghostty_resources.h");
+    @cInclude("lumix_resources.h");
 });
 
 const log = std.log.scoped(.gtk);
@@ -97,7 +97,7 @@ running: bool = true,
 /// and initialization was successful.
 transient_cgroup_base: ?[]const u8 = null,
 
-/// CSS Provider for any styles based on ghostty configuration values
+/// CSS Provider for any styles based on lumix configuration values
 css_provider: *gtk.CssProvider,
 
 /// Providers for loading custom stylesheets defined by user
@@ -170,7 +170,7 @@ pub fn init(self: *App, core_app: *CoreApp, opts: Options) !void {
     var gdk_debug: struct {
         /// output OpenGL debug information
         opengl: bool = false,
-        /// disable GLES, Ghostty can't use GLES
+        /// disable GLES, Lumix can't use GLES
         @"gl-disable-gles": bool = false,
         // GTK's new renderer can cause blurry font when using fractional scaling.
         @"gl-no-fractional": bool = false,
@@ -222,7 +222,7 @@ pub fn init(self: *App, core_app: *CoreApp, opts: Options) !void {
             }
             break :environment;
         }
-        // Versions prior to 4.14 are a bit of an unknown for Ghostty. It
+        // Versions prior to 4.14 are a bit of an unknown for Lumix. It
         // is an environment that isn't tested well and we don't have a
         // good understanding of what we may need to do.
         gdk_debug.@"vulkan-disable" = true;
@@ -295,7 +295,7 @@ pub fn init(self: *App, core_app: *CoreApp, opts: Options) !void {
 
     // Our app ID determines uniqueness and maps to our desktop file.
     // We append "-debug" to the ID if we're in debug mode so that we
-    // can develop Ghostty in Ghostty.
+    // can develop Lumix in Lumix.
     const app_id: [:0]const u8 = app_id: {
         if (config.class) |class| {
             if (gio.Application.idIsValid(class) != 0) {
@@ -326,7 +326,7 @@ pub fn init(self: *App, core_app: *CoreApp, opts: Options) !void {
     const style_manager = adw_app.getStyleManager();
     style_manager.setColorScheme(
         switch (config.@"window-theme") {
-            .auto, .ghostty => auto: {
+            .auto, .lumix => auto: {
                 const lum = config.background.toTerminalRGB().perceivedLuminance();
                 break :auto if (lum > 0.5)
                     .prefer_light
@@ -343,14 +343,14 @@ pub fn init(self: *App, core_app: *CoreApp, opts: Options) !void {
 
     // force the resource path to a known value so that it doesn't depend on
     // the app id and load in compiled resources
-    gio_app.setResourceBasePath("/com/mitchellh/ghostty");
-    gio.resourcesRegister(@ptrCast(@alignCast(c.ghostty_get_resource() orelse {
+    gio_app.setResourceBasePath("/com/mitchellh/lumix");
+    gio.resourcesRegister(@ptrCast(@alignCast(c.lumix_get_resource() orelse {
         log.err("unable to load resources", .{});
         return error.GtkNoResources;
     })));
 
-    // The `activate` signal is used when Ghostty is first launched and when a
-    // secondary Ghostty is launched and requests a new window.
+    // The `activate` signal is used when Lumix is first launched and when a
+    // secondary Lumix is launched and requests a new window.
     _ = gio.Application.signals.activate.connect(
         adw_app,
         *CoreApp,
@@ -413,7 +413,7 @@ pub fn init(self: *App, core_app: *CoreApp, opts: Options) !void {
 
     // This just calls the `activate` signal but its part of the normal startup
     // routine so we just call it, but only if the config allows it (this allows
-    // for launching Ghostty in the "background" without immediately opening
+    // for launching Lumix in the "background" without immediately opening
     // a window). An initial window will not be immediately created if we were
     // launched by D-Bus activation or systemd.  D-Bus activation will send it's
     // own `activate` or `new-window` signal later.
@@ -551,11 +551,11 @@ pub fn performAction(
     return true;
 }
 
-/// Send the given IPC to a running Ghostty. Returns `true` if the action was
+/// Send the given IPC to a running Lumix. Returns `true` if the action was
 /// able to be performed, `false` otherwise.
 ///
 /// Note that this is a static function. Since this is called from a CLI app (or
-/// some other process that is not Ghostty) there is no full-featured apprt App
+/// some other process that is not Lumix) there is no full-featured apprt App
 /// to use.
 pub fn performIpc(
     alloc: Allocator,
@@ -1005,7 +1005,7 @@ fn showDesktopNotification(
 ) void {
     // Set a default title if we don't already have one
     const t = switch (n.title.len) {
-        0 => "Ghostty",
+        0 => "Lumix",
         else => n.title,
     };
 
@@ -1013,7 +1013,7 @@ fn showDesktopNotification(
     defer notification.unref();
     notification.setBody(n.body);
 
-    const icon = gio.ThemedIcon.new("com.mitchellh.ghostty");
+    const icon = gio.ThemedIcon.new("com.mitchellh.lumix");
     defer icon.unref();
     notification.setIcon(icon.as(gio.Icon));
 
@@ -1227,19 +1227,19 @@ fn loadRuntimeCss(
 
     if (gtk_version.runtimeAtLeast(4, 16, 0)) {
         switch (window_theme) {
-            .ghostty => try writer.print(
+            .lumix => try writer.print(
                 \\:root {{
-                \\  --ghostty-fg: rgb({d},{d},{d});
-                \\  --ghostty-bg: rgb({d},{d},{d});
-                \\  --headerbar-fg-color: var(--ghostty-fg);
-                \\  --headerbar-bg-color: var(--ghostty-bg);
+                \\  --lumix-fg: rgb({d},{d},{d});
+                \\  --lumix-bg: rgb({d},{d},{d});
+                \\  --headerbar-fg-color: var(--lumix-fg);
+                \\  --headerbar-bg-color: var(--lumix-bg);
                 \\  --headerbar-backdrop-color: oklab(from var(--headerbar-bg-color) calc(l * 0.9) a b / alpha);
-                \\  --overview-fg-color: var(--ghostty-fg);
-                \\  --overview-bg-color: var(--ghostty-bg);
-                \\  --popover-fg-color: var(--ghostty-fg);
-                \\  --popover-bg-color: var(--ghostty-bg);
-                \\  --window-fg-color: var(--ghostty-fg);
-                \\  --window-bg-color: var(--ghostty-bg);
+                \\  --overview-fg-color: var(--lumix-fg);
+                \\  --overview-bg-color: var(--lumix-bg);
+                \\  --popover-fg-color: var(--lumix-fg);
+                \\  --popover-bg-color: var(--lumix-bg);
+                \\  --window-fg-color: var(--lumix-fg);
+                \\  --window-bg-color: var(--lumix-bg);
                 \\}}
                 \\windowhandle {{
                 \\  background-color: var(--headerbar-bg-color);
@@ -1260,9 +1260,9 @@ fn loadRuntimeCss(
         }
     } else {
         try writer.print(
-            \\window.window-theme-ghostty .top-bar,
-            \\window.window-theme-ghostty .bottom-bar,
-            \\window.window-theme-ghostty box > tabbar {{
+            \\window.window-theme-lumix .top-bar,
+            \\window.window-theme-lumix .bottom-bar,
+            \\window.window-theme-lumix box > tabbar {{
             \\ background-color: rgb({d},{d},{d});
             \\ color: rgb({d},{d},{d});
             \\}}
@@ -1751,7 +1751,7 @@ fn gtkActionPresentSurface(
     // Send a message through the core app mailbox rather than presenting the
     // surface directly so that it can validate that the surface pointer is
     // valid. We could get an invalid pointer if a desktop notification outlives
-    // a Ghostty instance and a new one starts up, or there are multiple Ghostty
+    // a Lumix instance and a new one starts up, or there are multiple Lumix
     // instances running.
     _ = self.core_app.mailbox.push(
         .{

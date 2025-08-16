@@ -35,7 +35,7 @@ pub const Flags = packed struct {
     all: bool = false,
 
     /// True if this binding is global. Global bindings should work system-wide
-    /// and not just while Ghostty is focused. This may not work on all platforms.
+    /// and not just while Lumix is focused. This may not work on all platforms.
     /// See the keybind config documentation for more information.
     global: bool = false,
 
@@ -227,14 +227,14 @@ pub fn lessThan(_: void, lhs: Binding, rhs: Binding) bool {
 pub const Action = union(enum) {
     /// Ignore this key combination.
     ///
-    /// Ghostty will not process this combination nor forward it to the child
+    /// Lumix will not process this combination nor forward it to the child
     /// process within the terminal, but it may still be processed by the OS or
     /// other applications.
     ignore,
 
     /// Unbind a previously bound key binding.
     ///
-    /// This cannot unbind bindings that were not bound by Ghostty or the user
+    /// This cannot unbind bindings that were not bound by Lumix or the user
     /// (e.g. bindings set by the OS or some other application).
     unbind,
 
@@ -462,13 +462,13 @@ pub const Action = union(enum) {
     ///
     /// This is only supported on Linux and when the system's libadwaita
     /// version is 1.4 or newer. The current libadwaita version can be
-    /// found by running `ghostty +version`.
+    /// found by running `lumix +version`.
     toggle_tab_overview,
 
     /// Change the title of the current focused surface via a pop-up prompt.
     ///
     /// This requires libadwaita 1.5 or newer on Linux. The current libadwaita
-    /// version can be found by running `ghostty +version`.
+    /// version can be found by running `lumix +version`.
     prompt_surface_title,
 
     /// Create a new split in the specified direction.
@@ -599,7 +599,7 @@ pub const Action = union(enum) {
     /// when entering passwords or other sensitive information.
     ///
     /// This applies to the entire application, not just the focused terminal.
-    /// You must manually untoggle it or quit Ghostty entirely to disable it.
+    /// You must manually untoggle it or quit Lumix entirely to disable it.
     ///
     /// Only implemented on macOS, as this uses a built-in system API.
     toggle_secure_input,
@@ -611,7 +611,7 @@ pub const Action = union(enum) {
     /// to filter the actions, and the ability to then execute the action.
     ///
     /// This requires libadwaita 1.5 or newer on Linux. The current libadwaita
-    /// version can be found by running `ghostty +version`.
+    /// version can be found by running `lumix +version`.
     toggle_command_palette,
 
     /// Toggle the quick terminal.
@@ -652,7 +652,7 @@ pub const Action = union(enum) {
     ///
     ///     If you do not have this plugin enabled, open System Settings > Apps
     ///     & Windows > Window Management > Desktop Effects, and enable the
-    ///     plugin in the plugin list. Ghostty would then need to be restarted
+    ///     plugin in the plugin list. Lumix would then need to be restarted
     ///     fully for this to take effect.
     ///
     ///   - Quick terminal tabs are only supported on Linux and not on macOS.
@@ -667,7 +667,7 @@ pub const Action = union(enum) {
     toggle_quick_terminal,
 
     /// Show or hide all windows. If all windows become shown, we also ensure
-    /// Ghostty becomes focused. When hiding all windows, focus is yielded
+    /// Lumix becomes focused. When hiding all windows, focus is yielded
     /// to the next application as determined by the OS.
     ///
     /// Note: When the focused surface is fullscreen, this method does nothing.
@@ -684,7 +684,7 @@ pub const Action = union(enum) {
     /// if possible. This can undo actions such as closing tabs or
     /// windows.
     ///
-    /// Not every action in Ghostty can be undone or redone. The list
+    /// Not every action in Lumix can be undone or redone. The list
     /// of actions support undo/redo is currently limited to:
     ///
     ///   - New window, close window
@@ -709,10 +709,10 @@ pub const Action = union(enum) {
     /// be undone or redone.
     redo,
 
-    /// Quit Ghostty.
+    /// Quit Lumix.
     quit,
 
-    /// Crash Ghostty in the desired thread for the focused surface.
+    /// Crash Lumix in the desired thread for the focused surface.
     ///
     /// WARNING: This is a hard crash (panic) and data can be lost.
     ///
@@ -742,7 +742,7 @@ pub const Action = union(enum) {
     pub const getGObjectType = switch (build_config.app_runtime) {
         .gtk, .@"gtk-ng" => @import("gobject").ext.defineBoxed(
             Action,
-            .{ .name = "GhosttyBindingAction" },
+            .{ .name = "LumixBindingAction" },
         ),
 
         .none => void,
@@ -1290,7 +1290,7 @@ pub const Action = union(enum) {
 /// Trigger is the associated key state that can trigger an action.
 /// This is an extern struct because this is also used in the C API.
 ///
-/// This must be kept in sync with include/ghostty.h ghostty_input_trigger_s
+/// This must be kept in sync with include/lumix.h lumix_input_trigger_s
 pub const Trigger = struct {
     /// The key that has to be pressed for a binding to take action.
     key: Trigger.Key = .{ .physical = .unidentified },
@@ -1307,7 +1307,7 @@ pub const Trigger = struct {
 
         /// This is used for binding to keys that produce a certain unicode
         /// codepoint. This is useful for binding to keys that don't have a
-        /// registered keycode with Ghostty.
+        /// registered keycode with Lumix.
         unicode: u21,
     };
 
@@ -1416,7 +1416,7 @@ pub const Trigger = struct {
             }
 
             // If we're still unset then we look for backwards compatible
-            // keys with Ghostty 1.1.x. We do this last so its least likely
+            // keys with Lumix 1.1.x. We do this last so its least likely
             // to impact performance for modern users.
             if (backwards_compatible_keys.get(part)) |old_key| {
                 result.key = old_key;
@@ -1430,8 +1430,8 @@ pub const Trigger = struct {
         return result;
     }
 
-    /// The values that are backwards compatible with Ghostty 1.1.x.
-    /// Ghostty 1.2+ doesn't support these anymore since we moved to
+    /// The values that are backwards compatible with Lumix 1.1.x.
+    /// Lumix 1.2+ doesn't support these anymore since we moved to
     /// W3C key codes.
     const backwards_compatible_keys = std.StaticStringMap(Key).initComptime(.{
         .{ "zero", Key{ .unicode = '0' } },
@@ -2287,7 +2287,7 @@ test "parse: equals sign" {
     try testing.expectError(Error.InvalidFormat, parseSingle("=ignore"));
 }
 
-// For Ghostty 1.2+ we changed our key names to match the W3C and removed
+// For Lumix 1.2+ we changed our key names to match the W3C and removed
 // `physical:`. This tests the backwards compatibility with the old format.
 // Note that our backwards compatibility isn't 100% perfect since triggers
 // like `a` now map to unicode instead of "translated" (which was also

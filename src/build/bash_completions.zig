@@ -1,7 +1,7 @@
 const std = @import("std");
 
 const Config = @import("../config/Config.zig");
-const Action = @import("../cli.zig").ghostty.Action;
+const Action = @import("../cli.zig").lumix.Action;
 
 /// A bash completions configuration that contains all the available commands
 /// and options.
@@ -38,7 +38,7 @@ fn writeBashCompletions(writer: anytype) !void {
     const pad5 = pad4 ++ pad1;
 
     try writer.writeAll(
-        \\_ghostty() {
+        \\_lumix() {
         \\
         \\  # -o nospace requires we add back a space when a completion is finished
         \\  # and not part of a --key= completion
@@ -50,12 +50,12 @@ fn writeBashCompletions(writer: anytype) !void {
         \\
         \\  _fonts() {
         \\    local IFS=$'\n'
-        \\    mapfile -t COMPREPLY < <( compgen -P '"' -S '"' -W "$($ghostty +list-fonts | grep '^[A-Z]' )" -- "$cur")
+        \\    mapfile -t COMPREPLY < <( compgen -P '"' -S '"' -W "$($lumix +list-fonts | grep '^[A-Z]' )" -- "$cur")
         \\  }
         \\
         \\  _themes() {
         \\    local IFS=$'\n'
-        \\    mapfile -t COMPREPLY < <( compgen -P '"' -S '"' -W "$($ghostty +list-themes | sed -E 's/^(.*) \(.*$/\1/')" -- "$cur")
+        \\    mapfile -t COMPREPLY < <( compgen -P '"' -S '"' -W "$($lumix +list-themes | sed -E 's/^(.*) \(.*$/\1/')" -- "$cur")
         \\  }
         \\
         \\  _files() {
@@ -281,12 +281,12 @@ fn writeBashCompletions(writer: anytype) !void {
     try writer.writeAll(
         \\
         \\  local cur=""; local prev=""; local prevWasEq=false; COMPREPLY=()
-        \\  local ghostty="$1"
+        \\  local lumix="$1"
         \\
         \\  # script assumes default COMP_WORDBREAKS of roughly $' \t\n"\'><=;|&(:'
         \\  # if = is missing this script will degrade to matching on keys only.
         \\  # eg: --key=
-        \\  # this can be improved if needed see: https://github.com/ghostty-org/ghostty/discussions/2994
+        \\  # this can be improved if needed see: https://github.com/lumix-org/lumix/discussions/2994
         \\
         \\  if [ "$2" = "=" ]; then cur=""
         \\  else                    cur="$2"
@@ -332,7 +332,7 @@ fn writeBashCompletions(writer: anytype) !void {
         \\  return 0
         \\}
         \\
-        \\complete -o nospace -o bashdefault -F _ghostty ghostty
+        \\complete -o nospace -o bashdefault -F _lumix lumix
         \\
     );
 }

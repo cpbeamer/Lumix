@@ -224,7 +224,7 @@ class TitlebarTabsTahoeTerminalWindow: TransparentTitlebarTerminalWindow, NSTool
     // MARK: SwiftUI
 
     class ViewModel: ObservableObject {
-        @Published var title: String = "👻 Ghostty"
+        @Published var title: String = "👻 Lumix"
         @Published var hasTabBar: Bool = false
     }
 }

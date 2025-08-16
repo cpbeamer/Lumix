@@ -22,14 +22,14 @@ const CloseConfirmationDialog = @import("close_confirmation_dialog.zig").CloseCo
 const SplitTree = @import("split_tree.zig").SplitTree;
 const Surface = @import("surface.zig").Surface;
 
-const log = std.log.scoped(.gtk_ghostty_window);
+const log = std.log.scoped(.gtk_lumix_window);
 
 pub const Tab = extern struct {
     const Self = @This();
     parent_instance: Parent,
     pub const Parent = gtk.Box;
     pub const getGObjectType = gobject.ext.defineClass(Self, .{
-        .name = "GhosttyTab",
+        .name = "LumixTab",
         .instanceInit = &init,
         .classInit = &Class.init,
         .parent_class = &Class.parent,
@@ -229,7 +229,7 @@ pub const Tab = extern struct {
     }
 
     /// Returns true if this tab needs confirmation before quitting based
-    /// on the various Ghostty configurations.
+    /// on the various Lumix configurations.
     pub fn getNeedsConfirmQuit(self: *Self) bool {
         const tree = self.getSplitTree();
         return tree.getNeedsConfirmQuit();
@@ -360,7 +360,7 @@ pub const Tab = extern struct {
         // Our plain title is the overridden title if it exists, otherwise
         // the terminal title if it exists, otherwise a default string.
         const plain = plain: {
-            const default = "Ghostty";
+            const default = "Lumix";
             const plain = override_ orelse
                 terminal_ orelse
                 break :plain default;

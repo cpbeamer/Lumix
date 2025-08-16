@@ -1,6 +1,6 @@
 import AppKit
 import AppIntents
-import GhosttyKit
+import LumixKit
 
 struct CloseTerminalIntent: AppIntent {
     static var title: LocalizedStringResource = "Close Terminal"
@@ -18,11 +18,11 @@ struct CloseTerminalIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         guard await requestIntentPermission() else {
-            throw GhosttyIntentError.permissionDenied
+            throw LumixIntentError.permissionDenied
         }
         
         guard let surfaceView = terminal.surfaceView else {
-            throw GhosttyIntentError.surfaceNotFound
+            throw LumixIntentError.surfaceNotFound
         }
 
         guard let controller = surfaceView.window?.windowController as? BaseTerminalController else {

@@ -15,25 +15,25 @@ pub const Target = union(Key) {
     app,
     surface: *CoreSurface,
 
-    // Sync with: ghostty_target_tag_e
+    // Sync with: lumix_target_tag_e
     pub const Key = enum(c_int) {
         app,
         surface,
     };
 
-    // Sync with: ghostty_target_u
+    // Sync with: lumix_target_u
     pub const CValue = extern union {
         app: void,
         surface: *apprt.Surface,
     };
 
-    // Sync with: ghostty_target_s
+    // Sync with: lumix_target_s
     pub const C = extern struct {
         key: Key,
         value: CValue,
     };
 
-    /// Convert to ghostty_target_s.
+    /// Convert to lumix_target_s.
     pub fn cval(self: Target) C {
         return .{
             .key = @as(Key, self),
@@ -58,7 +58,7 @@ pub const Action = union(Key) {
     // A GUIDE TO ADDING NEW ACTIONS:
     //
     // 1. Add the action to the `Key` enum. The order of the enum matters
-    //    because it maps directly to the libghostty C enum. For ABI
+    //    because it maps directly to the liblumix C enum. For ABI
     //    compatibility, new actions should be added to the end of the enum.
     //
     // 2. Add the action and optional value to the Action union.
@@ -67,7 +67,7 @@ pub const Action = union(Key) {
     //    compatible (extern). If it is not, add a `C` decl to the value
     //    and a `cval` function to convert to the C ABI compatible value.
     //
-    // 4. Update `include/ghostty.h`: add the new key, value, and union
+    // 4. Update `include/lumix.h`: add the new key, value, and union
     //    entry. If the value type is void then only the key needs to be
     //    added. Ensure the order matches exactly with the Zig code.
 
@@ -111,7 +111,7 @@ pub const Action = union(Key) {
     /// Toggle the command palette. This currently only works on macOS.
     toggle_command_palette,
 
-    /// Toggle the visibility of all Ghostty terminal windows.
+    /// Toggle the visibility of all Lumix terminal windows.
     toggle_visibility,
 
     /// Moves a tab by a relative offset.
@@ -203,7 +203,7 @@ pub const Action = union(Key) {
     /// The health of the renderer has changed.
     renderer_health: renderer.Health,
 
-    /// Open the Ghostty configuration. This is platform-specific about
+    /// Open the Lumix configuration. This is platform-specific about
     /// what it means; it can mean opening a dedicated UI or just opening
     /// a file in a text editor.
     open_config,
@@ -211,7 +211,7 @@ pub const Action = union(Key) {
     /// Called when there are no more surfaces and the app should quit
     /// after the configured delay.
     ///
-    /// Despite the name, this is the notification that libghostty sends
+    /// Despite the name, this is the notification that liblumix sends
     /// when there are no more surfaces regardless of if the configuration
     /// wants to quit after close, has any delay set, etc. It's up to the
     /// apprt to implement the proper logic based on the config.
@@ -294,7 +294,7 @@ pub const Action = union(Key) {
     /// Show the on-screen keyboard.
     show_on_screen_keyboard,
 
-    /// Sync with: ghostty_action_tag_e
+    /// Sync with: lumix_action_tag_e
     pub const Key = enum(c_int) {
         quit,
         new_window,
@@ -351,7 +351,7 @@ pub const Action = union(Key) {
         show_on_screen_keyboard,
     };
 
-    /// Sync with: ghostty_action_u
+    /// Sync with: lumix_action_u
     pub const CValue = cvalue: {
         const key_fields = @typeInfo(Key).@"enum".fields;
         var union_fields: [key_fields.len]std.builtin.Type.UnionField = undefined;
@@ -379,7 +379,7 @@ pub const Action = union(Key) {
         } });
     };
 
-    /// Sync with: ghostty_action_s
+    /// Sync with: lumix_action_s
     pub const C = extern struct {
         key: Key,
         value: CValue,
@@ -406,7 +406,7 @@ pub const Action = union(Key) {
         unreachable;
     }
 
-    /// Convert to ghostty_action_s.
+    /// Convert to lumix_action_s.
     pub fn cval(self: Action) C {
         const value: CValue = switch (self) {
             inline else => |v, tag| @unionInit(
@@ -514,7 +514,7 @@ pub const MouseVisibility = enum(c_int) {
 pub const MouseOverLink = struct {
     url: [:0]const u8,
 
-    // Sync with: ghostty_action_mouse_over_link_s
+    // Sync with: lumix_action_mouse_over_link_s
     pub const C = extern struct {
         url: [*]const u8,
         len: usize,
@@ -543,7 +543,7 @@ pub const InitialSize = extern struct {
     pub const getGObjectType = switch (build_config.app_runtime) {
         .gtk, .@"gtk-ng" => @import("gobject").ext.defineBoxed(
             InitialSize,
-            .{ .name = "GhosttyApprtInitialSize" },
+            .{ .name = "LumixApprtInitialSize" },
         ),
 
         .none => void,
@@ -558,7 +558,7 @@ pub const CellSize = extern struct {
 pub const SetTitle = struct {
     title: [:0]const u8,
 
-    // Sync with: ghostty_action_set_title_s
+    // Sync with: lumix_action_set_title_s
     pub const C = extern struct {
         title: [*:0]const u8,
     };
@@ -573,7 +573,7 @@ pub const SetTitle = struct {
 pub const Pwd = struct {
     pwd: [:0]const u8,
 
-    // Sync with: ghostty_action_set_pwd_s
+    // Sync with: lumix_action_set_pwd_s
     pub const C = extern struct {
         pwd: [*:0]const u8,
     };
@@ -590,7 +590,7 @@ pub const DesktopNotification = struct {
     title: [:0]const u8,
     body: [:0]const u8,
 
-    // Sync with: ghostty_action_desktop_notification_s
+    // Sync with: lumix_action_desktop_notification_s
     pub const C = extern struct {
         title: [*:0]const u8,
         body: [*:0]const u8,
@@ -608,7 +608,7 @@ pub const KeySequence = union(enum) {
     trigger: input.Trigger,
     end,
 
-    // Sync with: ghostty_action_key_sequence_s
+    // Sync with: lumix_action_key_sequence_s
     pub const C = extern struct {
         active: bool,
         trigger: input.Trigger.C,
@@ -641,7 +641,7 @@ pub const ColorKind = enum(c_int) {
 
 pub const ReloadConfig = extern struct {
     /// A soft reload means that the configuration doesn't need to be
-    /// read off disk, but libghostty needs the full config again so call
+    /// read off disk, but liblumix needs the full config again so call
     /// updateConfig with it.
     soft: bool = false,
 };
@@ -649,7 +649,7 @@ pub const ReloadConfig = extern struct {
 pub const ConfigChange = struct {
     config: *const configpkg.Config,
 
-    // Sync with: ghostty_action_config_change_s
+    // Sync with: lumix_action_config_change_s
     pub const C = extern struct {
         config: *const configpkg.Config,
     };
@@ -672,7 +672,7 @@ pub const OpenUrl = struct {
     /// The type of the data at the URL to open. This is used as a hint to
     /// potentially open the URL in a different way.
     ///
-    /// Sync with: ghostty_action_open_url_kind_e
+    /// Sync with: lumix_action_open_url_kind_e
     pub const Kind = enum(c_int) {
         /// The type is unknown. This is the default and apprts should
         /// open the URL in the most generic way possible. For example,
@@ -686,7 +686,7 @@ pub const OpenUrl = struct {
         text,
     };
 
-    // Sync with: ghostty_action_open_url_s
+    // Sync with: lumix_action_open_url_s
     pub const C = extern struct {
         kind: Kind,
         url: [*]const u8,

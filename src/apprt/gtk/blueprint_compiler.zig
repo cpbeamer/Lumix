@@ -37,9 +37,9 @@ pub fn main() !void {
         std.debug.print(
             \\`libadwaita` is too old.
             \\
-            \\Ghostty requires a version {} or newer of `libadwaita` to
+            \\Lumix requires a version {} or newer of `libadwaita` to
             \\compile this blueprint. Please install it, ensure that it is
-            \\available on your PATH, and then retry building Ghostty.
+            \\available on your PATH, and then retry building Lumix.
         , .{required_adwaita_version});
         std.posix.exit(1);
     }
@@ -71,10 +71,10 @@ pub fn main() !void {
                 std.debug.print(
                     \\`blueprint-compiler` not found.
                     \\
-                    \\Ghostty requires version {} or newer of
+                    \\Lumix requires version {} or newer of
                     \\`blueprint-compiler` as a build-time dependency starting
                     \\from version 1.2. Please install it, ensure that it is
-                    \\available on your PATH, and then retry building Ghostty.
+                    \\available on your PATH, and then retry building Lumix.
                     \\
                 , .{required_blueprint_version});
                 std.posix.exit(1);
@@ -93,10 +93,10 @@ pub fn main() !void {
             std.debug.print(
                 \\`blueprint-compiler` is the wrong version.
                 \\
-                \\Ghostty requires version {} or newer of
+                \\Lumix requires version {} or newer of
                 \\`blueprint-compiler` as a build-time dependency starting
                 \\from version 1.2. Please install it, ensure that it is
-                \\available on your PATH, and then retry building Ghostty.
+                \\available on your PATH, and then retry building Lumix.
                 \\
             , .{required_blueprint_version});
             std.posix.exit(1);
@@ -133,10 +133,10 @@ pub fn main() !void {
                 std.debug.print(
                     \\`blueprint-compiler` not found.
                     \\
-                    \\Ghostty requires version {} or newer of
+                    \\Lumix requires version {} or newer of
                     \\`blueprint-compiler` as a build-time dependency starting
                     \\from version 1.2. Please install it, ensure that it is
-                    \\available on your PATH, and then retry building Ghostty.
+                    \\available on your PATH, and then retry building Lumix.
                     \\
                 , .{required_blueprint_version});
                 std.posix.exit(1);

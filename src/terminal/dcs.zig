@@ -74,7 +74,7 @@ pub const Handler = struct {
             1 => switch (dcs.intermediates[0]) {
                 '+' => switch (dcs.final) {
                     // XTGETTCAP
-                    // https://github.com/mitchellh/ghostty/issues/517
+                    // https://github.com/mitchellh/lumix/issues/517
                     'q' => .{
                         .state = .{
                             .xtgettcap = try std.ArrayList(u8).initCapacity(

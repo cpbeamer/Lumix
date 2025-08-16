@@ -100,7 +100,7 @@ pub fn main() !void {
     try writer.writeAll(
         \\<?xml version="1.0" encoding="UTF-8"?>
         \\<gresources>
-        \\  <gresource prefix="/com/mitchellh/ghostty">
+        \\  <gresource prefix="/com/mitchellh/lumix">
         \\
     );
     for (css_files) |css_file| {
@@ -111,18 +111,18 @@ pub fn main() !void {
     }
     try writer.writeAll(
         \\  </gresource>
-        \\  <gresource prefix="/com/mitchellh/ghostty/icons">
+        \\  <gresource prefix="/com/mitchellh/lumix/icons">
         \\
     );
     for (icons) |icon| {
         try writer.print(
-            "    <file alias=\"{s}/apps/com.mitchellh.ghostty.png\">images/gnome/{s}.png</file>\n",
+            "    <file alias=\"{s}/apps/com.mitchellh.lumix.png\">images/gnome/{s}.png</file>\n",
             .{ icon.alias, icon.source },
         );
     }
     try writer.writeAll(
         \\  </gresource>
-        \\  <gresource prefix="/com/mitchellh/ghostty/ui">
+        \\  <gresource prefix="/com/mitchellh/lumix/ui">
         \\
     );
     for (extra_ui_files.items) |ui_file| {

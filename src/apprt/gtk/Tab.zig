@@ -20,7 +20,7 @@ const CloseDialog = @import("CloseDialog.zig");
 
 const log = std.log.scoped(.gtk);
 
-pub const GHOSTTY_TAB = "ghostty_tab";
+pub const LUMIX_TAB = "lumix_tab";
 
 /// The window that owns this tab.
 window: *Window,
@@ -81,8 +81,8 @@ pub fn init(self: *Tab, window: *Window, parent_: ?*CoreSurface) !void {
     self.box.append(surface.primaryWidget());
 
     // Set the userdata of the box to point to this tab.
-    self.box.as(gobject.Object).setData(GHOSTTY_TAB, self);
-    window.notebook.addTab(self, "Ghostty");
+    self.box.as(gobject.Object).setData(LUMIX_TAB, self);
+    window.notebook.addTab(self, "Lumix");
 
     // Attach all events
     _ = gtk.Widget.signals.destroy.connect(

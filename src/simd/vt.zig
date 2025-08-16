@@ -1,7 +1,7 @@
 const std = @import("std");
 
 // vt.cpp
-extern "c" fn ghostty_simd_decode_utf8_until_control_seq(
+extern "c" fn lumix_simd_decode_utf8_until_control_seq(
     input: [*]const u8,
     count: usize,
     output: [*]u32,
@@ -18,7 +18,7 @@ pub fn utf8DecodeUntilControlSeq(
     output: []u32,
 ) DecodeResult {
     var decoded: usize = 0;
-    const consumed = ghostty_simd_decode_utf8_until_control_seq(
+    const consumed = lumix_simd_decode_utf8_until_control_seq(
         input.ptr,
         input.len,
         output.ptr,

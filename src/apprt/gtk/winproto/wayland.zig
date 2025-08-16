@@ -1,4 +1,4 @@
-//! Wayland protocol implementation for the Ghostty GTK apprt.
+//! Wayland protocol implementation for the Lumix GTK apprt.
 const std = @import("std");
 const Allocator = std.mem.Allocator;
 const build_options = @import("build_options");
@@ -131,7 +131,7 @@ pub const App = struct {
 
         layer_shell.initForWindow(window);
         layer_shell.setLayer(window, .top);
-        layer_shell.setNamespace(window, "ghostty-quick-terminal");
+        layer_shell.setNamespace(window, "lumix-quick-terminal");
     }
 
     fn getInterfaceType(comptime field: std.builtin.Type.StructField) ?type {

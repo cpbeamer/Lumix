@@ -10,7 +10,7 @@ const internal_os = @import("../os/main.zig");
 /// On Linux, this will use the file at the XDG config path. This is the
 /// only valid path for Linux so we don't need to check for other paths.
 ///
-/// On macOS, both XDG and AppSupport paths are valid. Because Ghostty
+/// On macOS, both XDG and AppSupport paths are valid. Because Lumix
 /// prioritizes AppSupport over XDG, we will use AppSupport if it exists,
 /// followed by XDG if it exists, and finally AppSupport if neither exist.
 /// For the existence check, we also prefer non-empty files over empty
@@ -101,7 +101,7 @@ fn configPathCandidates(alloc_arena: Allocator) ![]const []const u8 {
 
     paths.appendAssumeCapacity(try internal_os.xdg.config(
         alloc_arena,
-        .{ .subdir = "ghostty/config" },
+        .{ .subdir = "lumix/config" },
     ));
 
     return paths.items;

@@ -5,7 +5,7 @@ const build_config = @import("../build_config.zig");
 /// The shapes are always based on the W3C supported cursor styles so we
 /// can have a cross platform list.
 //
-// Must be kept in sync with ghostty_cursor_shape_e
+// Must be kept in sync with lumix_cursor_shape_e
 pub const MouseShape = enum(c_int) {
     default,
     context_menu,
@@ -51,7 +51,7 @@ pub const MouseShape = enum(c_int) {
     pub const getGObjectType = switch (build_config.app_runtime) {
         .gtk, .@"gtk-ng" => @import("gobject").ext.defineEnum(
             MouseShape,
-            .{ .name = "GhosttyMouseShape" },
+            .{ .name = "LumixMouseShape" },
         ),
 
         .none => void,

@@ -1,12 +1,12 @@
-# Japanese translations for com.mitchellh.ghostty package
-# com.mitchellh.ghostty パッケージに対する和訳.
-# Copyright (C) 2025 Mitchell Hashimoto, Ghostty contributors
-# This file is distributed under the same license as the com.mitchellh.ghostty package.
+# Japanese translations for com.mitchellh.lumix package
+# com.mitchellh.lumix パッケージに対する和訳.
+# Copyright (C) 2025 Mitchell Hashimoto, Lumix contributors
+# This file is distributed under the same license as the com.mitchellh.lumix package.
 # Lon Sagisawa <lon@sagisawa.me>, 2025.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: com.mitchellh.ghostty\n"
+"Project-Id-Version: com.mitchellh.lumix\n"
 "Report-Msgid-Bugs-To: m@mitchellh.com\n"
 "POT-Creation-Date: 2025-07-22 17:18+0000\n"
 "PO-Revision-Date: 2025-03-21 00:08+0900\n"
@@ -169,8 +169,8 @@ msgstr "端末インスペクター"
 
 #: src/apprt/gtk/ui/1.0/menu-window-titlebar_menu.blp:107
 #: src/apprt/gtk/Window.zig:1038
-msgid "About Ghostty"
-msgstr "Ghostty について"
+msgid "About Lumix"
+msgstr "Lumix について"
 
 #: src/apprt/gtk/ui/1.0/menu-window-titlebar_menu.blp:112
 msgid "Quit"
@@ -242,8 +242,8 @@ msgid "Close"
 msgstr "閉じる"
 
 #: src/apprt/gtk/CloseDialog.zig:87
-msgid "Quit Ghostty?"
-msgstr "Ghostty を終了しますか?"
+msgid "Quit Lumix?"
+msgstr "Lumix を終了しますか?"
 
 #: src/apprt/gtk/CloseDialog.zig:88
 msgid "Close Window?"
@@ -303,18 +303,18 @@ msgstr ""
 
 #: src/apprt/gtk/Window.zig:329
 msgid ""
-"⚠️ You're running a debug build of Ghostty! Performance will be degraded."
+"⚠️ You're running a debug build of Lumix! Performance will be degraded."
 msgstr ""
-"⚠️ Ghostty のデバッグビルドを実行しています! パフォーマンスが低下しています。"
+"⚠️ Lumix のデバッグビルドを実行しています! パフォーマンスが低下しています。"
 
 #: src/apprt/gtk/Window.zig:775
 msgid "Reloaded the configuration"
 msgstr "設定を再読み込みしました"
 
 #: src/apprt/gtk/Window.zig:1019
-msgid "Ghostty Developers"
-msgstr "Ghostty 開発者"
+msgid "Lumix Developers"
+msgstr "Lumix 開発者"
 
 #: src/apprt/gtk/inspector.zig:144
-msgid "Ghostty: Terminal Inspector"
-msgstr "Ghostty: 端末インスペクター"
+msgid "Lumix: Terminal Inspector"
+msgstr "Lumix: 端末インスペクター"

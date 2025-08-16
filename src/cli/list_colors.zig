@@ -1,5 +1,5 @@
 const std = @import("std");
-const Action = @import("ghostty.zig").Action;
+const Action = @import("lumix.zig").Action;
 const args = @import("args.zig");
 const x11_color = @import("../terminal/main.zig").x11_color;
 
@@ -16,7 +16,7 @@ pub const Options = struct {
 };
 
 /// The `list-colors` command is used to list all the named RGB colors in
-/// Ghostty.
+/// Lumix.
 pub fn run(alloc: std.mem.Allocator) !u8 {
     var opts: Options = .{};
     defer opts.deinit();

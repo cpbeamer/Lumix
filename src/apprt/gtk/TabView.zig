@@ -106,7 +106,7 @@ fn currentPage(self: *TabView) ?c_int {
 pub fn currentTab(self: *TabView) ?*Tab {
     const page = self.tab_view.getSelectedPage() orelse return null;
     const child = page.getChild().as(gobject.Object);
-    return @ptrCast(@alignCast(child.getData(Tab.GHOSTTY_TAB) orelse return null));
+    return @ptrCast(@alignCast(child.getData(Tab.LUMIX_TAB) orelse return null));
 }
 
 pub fn gotoNthTab(self: *TabView, position: c_int) bool {
@@ -230,7 +230,7 @@ pub fn createWindow(window: *Window) !*Window {
 
 fn adwPageAttached(_: *adw.TabView, page: *adw.TabPage, _: c_int, self: *TabView) callconv(.c) void {
     const child = page.getChild().as(gobject.Object);
-    const tab: *Tab = @ptrCast(@alignCast(child.getData(Tab.GHOSTTY_TAB) orelse return));
+    const tab: *Tab = @ptrCast(@alignCast(child.getData(Tab.LUMIX_TAB) orelse return));
     tab.window = self.window;
 
     self.window.focusCurrentTab();
@@ -242,7 +242,7 @@ fn adwClosePage(
     self: *TabView,
 ) callconv(.c) c_int {
     const child = page.getChild().as(gobject.Object);
-    const tab: *Tab = @ptrCast(@alignCast(child.getData(Tab.GHOSTTY_TAB) orelse return 0));
+    const tab: *Tab = @ptrCast(@alignCast(child.getData(Tab.LUMIX_TAB) orelse return 0));
     self.tab_view.closePageFinish(page, @intFromBool(self.forcing_close));
     if (!self.forcing_close) {
         // We cannot trigger a close directly in here as the page will stay

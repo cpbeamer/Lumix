@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct TerminalSplitTreeView: View {
-    let tree: SplitTree<Ghostty.SurfaceView>
-    let onResize: (SplitTree<Ghostty.SurfaceView>.Node, Double) -> Void
+    let tree: SplitTree<Lumix.SurfaceView>
+    let onResize: (SplitTree<Lumix.SurfaceView>.Node, Double) -> Void
 
     var body: some View {
         if let node = tree.zoomed ?? tree.root {
@@ -13,23 +13,23 @@ struct TerminalSplitTreeView: View {
             // This is necessary because we can't rely on SwiftUI's implicit
             // structural identity to detect changes to this view. Due to
             // the tree structure of splits it could result in bad beaviors.
-            // See: https://github.com/ghostty-org/ghostty/issues/7546
+            // See: https://github.com/lumix-org/lumix/issues/7546
             .id(node.structuralIdentity)
         }
     }
 }
 
 struct TerminalSplitSubtreeView: View {
-    @EnvironmentObject var ghostty: Ghostty.App
+    @EnvironmentObject var lumix: Lumix.App
 
-    let node: SplitTree<Ghostty.SurfaceView>.Node
+    let node: SplitTree<Lumix.SurfaceView>.Node
     var isRoot: Bool = false
-    let onResize: (SplitTree<Ghostty.SurfaceView>.Node, Double) -> Void
+    let onResize: (SplitTree<Lumix.SurfaceView>.Node, Double) -> Void
 
     var body: some View {
         switch (node) {
         case .leaf(let leafView):
-            Ghostty.InspectableSurface(
+            Lumix.InspectableSurface(
                 surfaceView: leafView,
                 isSplit: !isRoot)
                 .accessibilityElement(children: .contain)
@@ -48,7 +48,7 @@ struct TerminalSplitSubtreeView: View {
                 }, set: {
                     onResize(node, $0)
                 }),
-                dividerColor: ghostty.config.splitDividerColor,
+                dividerColor: lumix.config.splitDividerColor,
                 resizeIncrements: .init(width: 1, height: 1),
                 left: {
                     TerminalSplitSubtreeView(node: split.left, onResize: onResize)

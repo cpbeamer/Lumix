@@ -177,16 +177,16 @@ test "url regex" {
             .expect = "news:comp.infosystems.www.servers.unix",
         },
         .{
-            .input = "/Users/ghostty.user/code/example.py",
-            .expect = "/Users/ghostty.user/code/example.py",
+            .input = "/Users/lumix.user/code/example.py",
+            .expect = "/Users/lumix.user/code/example.py",
         },
         .{
-            .input = "/Users/ghostty.user/code/../example.py",
-            .expect = "/Users/ghostty.user/code/../example.py",
+            .input = "/Users/lumix.user/code/../example.py",
+            .expect = "/Users/lumix.user/code/../example.py",
         },
         .{
-            .input = "/Users/ghostty.user/code/../example.py hello world",
-            .expect = "/Users/ghostty.user/code/../example.py",
+            .input = "/Users/lumix.user/code/../example.py hello world",
+            .expect = "/Users/lumix.user/code/../example.py",
         },
         .{
             .input = "../example.py",
@@ -201,8 +201,8 @@ test "url regex" {
             .expect = "../example.py",
         },
         .{
-            .input = "[link](/home/user/ghostty.user/example)",
-            .expect = "/home/user/ghostty.user/example",
+            .input = "[link](/home/user/lumix.user/example)",
+            .expect = "/home/user/lumix.user/example",
         },
         // IPv6 URL tests - Basic tests
         .{

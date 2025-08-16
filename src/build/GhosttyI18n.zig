@@ -1,4 +1,4 @@
-const GhosttyI18n = @This();
+const LumixI18n = @This();
 
 const std = @import("std");
 const builtin = @import("builtin");
@@ -6,7 +6,7 @@ const Config = @import("Config.zig");
 const gresource = @import("../apprt/gtk/gresource.zig");
 const internal_os = @import("../os/main.zig");
 
-const domain = "com.mitchellh.ghostty";
+const domain = "com.mitchellh.lumix";
 
 owner: *std.Build,
 steps: []*std.Build.Step,
@@ -15,7 +15,7 @@ steps: []*std.Build.Step,
 /// committed to the repo.
 update_step: *std.Build.Step,
 
-pub fn init(b: *std.Build, cfg: *const Config) !GhosttyI18n {
+pub fn init(b: *std.Build, cfg: *const Config) !LumixI18n {
     _ = cfg;
 
     var steps = std.ArrayList(*std.Build.Step).init(b.allocator);
@@ -49,12 +49,12 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyI18n {
     };
 }
 
-pub fn install(self: *const GhosttyI18n) void {
+pub fn install(self: *const LumixI18n) void {
     self.addStepDependencies(self.owner.getInstallStep());
 }
 
 pub fn addStepDependencies(
-    self: *const GhosttyI18n,
+    self: *const LumixI18n,
     other_step: *std.Build.Step,
 ) void {
     for (self.steps) |step| other_step.dependOn(step);
@@ -70,7 +70,7 @@ fn createUpdateStep(b: *std.Build) !*std.Build.Step {
         "--keyword=C_:1c,2",
         "--package-name=" ++ domain,
         "--msgid-bugs-address=m@mitchellh.com",
-        "--copyright-holder=\"Mitchell Hashimoto, Ghostty contributors\"",
+        "--copyright-holder=\"Mitchell Hashimoto, Lumix contributors\"",
         "-o",
         "-",
     });
@@ -85,7 +85,7 @@ fn createUpdateStep(b: *std.Build) !*std.Build.Step {
         );
         // The arguments to xgettext must be the relative path in the build root
         // or the resulting files will contain the absolute path. This will cause
-        // a lot of churn because not everyone has the Ghostty code checked out in
+        // a lot of churn because not everyone has the Lumix code checked out in
         // exactly the same location.
         xgettext.addArg(path);
         // Mark the file as an input so that the Zig build system caching will work.
@@ -141,7 +141,7 @@ fn createUpdateStep(b: *std.Build) !*std.Build.Step {
             const path = b.pathJoin(&.{ "src/apprt/gtk", item });
             // The arguments to xgettext must be the relative path in the build root
             // or the resulting files will contain the absolute path. This will
-            // cause a lot of churn because not everyone has the Ghostty code
+            // cause a lot of churn because not everyone has the Lumix code
             // checked out in exactly the same location.
             xgettext.addArg(path);
             // Mark the file as an input so that the Zig build system caching will work.

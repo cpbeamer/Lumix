@@ -47,15 +47,15 @@ class ServiceProvider: NSObject {
         )
 
         for url in directoryURLs {
-            var config = Ghostty.SurfaceConfiguration()
+            var config = Lumix.SurfaceConfiguration()
             config.workingDirectory = url.path(percentEncoded: false)
 
             switch (target) {
             case .window:
-                _ = TerminalController.newWindow(delegate.ghostty, withBaseConfig: config)
+                _ = TerminalController.newWindow(delegate.lumix, withBaseConfig: config)
 
             case .tab:
-                _ = TerminalController.newTab(delegate.ghostty, withBaseConfig: config)
+                _ = TerminalController.newTab(delegate.lumix, withBaseConfig: config)
             }
         }
 

@@ -161,7 +161,7 @@ pub fn init(self: *Window, app: *App) !void {
     const gtk_widget = self.window.as(gtk.Widget);
     errdefer gtk_window.destroy();
 
-    gtk_window.setTitle("Ghostty");
+    gtk_window.setTitle("Lumix");
     gtk_window.setDefaultSize(1000, 600);
     gtk_widget.addCssClass("window");
     gtk_widget.addCssClass("terminal-window");
@@ -326,7 +326,7 @@ pub fn init(self: *Window, app: *App) !void {
     // This is a really common issue where people build from source in debug and performance is really bad.
     if (comptime std.debug.runtime_safety) {
         const warning_box = gtk.Box.new(.vertical, 0);
-        const warning_text = i18n._("⚠️ You're running a debug build of Ghostty! Performance will be degraded.");
+        const warning_text = i18n._("⚠️ You're running a debug build of Lumix! Performance will be degraded.");
         if (adw_version.supportsBanner()) {
             const banner = adw.Banner.new(warning_text);
             banner.setRevealed(1);
@@ -518,13 +518,13 @@ pub fn syncAppearance(self: *Window) !void {
         self.config.background_opacity >= 1,
     );
 
-    // Apply class to color headerbar if window-theme is set to `ghostty` and
+    // Apply class to color headerbar if window-theme is set to `lumix` and
     // GTK version is before 4.16. The conditional is because above 4.16
     // we use GTK CSS color variables.
     toggleCssClass(
         gtk_widget,
-        "window-theme-ghostty",
-        !gtk_version.atLeast(4, 16, 0) and self.config.window_theme == .ghostty,
+        "window-theme-lumix",
+        !gtk_version.atLeast(4, 16, 0) and self.config.window_theme == .lumix,
     );
 
     if (self.tab_overview) |tab_overview| {
@@ -1006,9 +1006,9 @@ fn gtkActionAbout(
     _: ?*glib.Variant,
     self: *Window,
 ) callconv(.c) void {
-    const name = "Ghostty";
-    const icon = "com.mitchellh.ghostty";
-    const website = "https://ghostty.org";
+    const name = "Lumix";
+    const icon = "com.mitchellh.lumix";
+    const website = "https://lumix.org";
 
     if (adw_version.supportsDialogs()) {
         adw.showAboutDialog(
@@ -1016,13 +1016,13 @@ fn gtkActionAbout(
             "application-name",
             name,
             "developer-name",
-            i18n._("Ghostty Developers"),
+            i18n._("Lumix Developers"),
             "application-icon",
             icon,
             "version",
             build_config.version_string.ptr,
             "issue-url",
-            "https://github.com/ghostty-org/ghostty/issues",
+            "https://github.com/lumix-org/lumix/issues",
             "website",
             website,
             @as(?*anyopaque, null),
@@ -1035,7 +1035,7 @@ fn gtkActionAbout(
             "logo-icon-name",
             icon,
             "title",
-            i18n._("About Ghostty"),
+            i18n._("About Lumix"),
             "version",
             build_config.version_string.ptr,
             "website",

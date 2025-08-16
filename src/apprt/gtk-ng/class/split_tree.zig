@@ -23,14 +23,14 @@ const Application = @import("application.zig").Application;
 const CloseConfirmationDialog = @import("close_confirmation_dialog.zig").CloseConfirmationDialog;
 const Surface = @import("surface.zig").Surface;
 
-const log = std.log.scoped(.gtk_ghostty_split_tree);
+const log = std.log.scoped(.gtk_lumix_split_tree);
 
 pub const SplitTree = extern struct {
     const Self = @This();
     parent_instance: Parent,
     pub const Parent = gtk.Box;
     pub const getGObjectType = gobject.ext.defineClass(Self, .{
-        .name = "GhosttySplitTree",
+        .name = "LumixSplitTree",
         .instanceInit = &init,
         .classInit = &Class.init,
         .parent_class = &Class.parent,
@@ -372,7 +372,7 @@ pub const SplitTree = extern struct {
     // Properties
 
     /// Returns true if this split tree needs confirmation before quitting based
-    /// on the various Ghostty configurations.
+    /// on the various Lumix configurations.
     pub fn getNeedsConfirmQuit(self: *Self) bool {
         const tree = self.getTree() orelse return false;
         var it = tree.iterator();
@@ -912,7 +912,7 @@ const SplitTreeSplit = extern struct {
     parent_instance: Parent,
     pub const Parent = adw.Bin;
     pub const getGObjectType = gobject.ext.defineClass(Self, .{
-        .name = "GhosttySplitTreeSplit",
+        .name = "LumixSplitTreeSplit",
         .instanceInit = &init,
         .classInit = &Class.init,
         .parent_class = &Class.parent,

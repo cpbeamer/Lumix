@@ -1,4 +1,4 @@
-const GhosttyLib = @This();
+const LumixLib = @This();
 
 const std = @import("std");
 const RunStep = std.Build.Step.Run;
@@ -17,9 +17,9 @@ dsym: ?std.Build.LazyPath,
 pub fn initStatic(
     b: *std.Build,
     deps: *const SharedDeps,
-) !GhosttyLib {
+) !LumixLib {
     const lib = b.addLibrary(.{
-        .name = "ghostty",
+        .name = "lumix",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/main_c.zig"),
             .target = deps.config.target,
@@ -50,8 +50,8 @@ pub fn initStatic(
 
     // Create a static lib that contains all our dependencies.
     const libtool = LibtoolStep.create(b, .{
-        .name = "ghostty",
-        .out_name = "libghostty-fat.a",
+        .name = "lumix",
+        .out_name = "liblumix-fat.a",
         .sources = lib_list.items,
     });
     libtool.step.dependOn(&lib.step);
@@ -68,9 +68,9 @@ pub fn initStatic(
 pub fn initShared(
     b: *std.Build,
     deps: *const SharedDeps,
-) !GhosttyLib {
+) !LumixLib {
     const lib = b.addSharedLibrary(.{
-        .name = "ghostty",
+        .name = "lumix",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/main_c.zig"),
             .target = deps.config.target,
@@ -92,7 +92,7 @@ pub fn initShared(
         dsymutil.addArgs(&.{"dsymutil"});
         dsymutil.addFileArg(lib.getEmittedBin());
         dsymutil.addArgs(&.{"-o"});
-        const output = dsymutil.addOutputFileArg("libghostty.dSYM");
+        const output = dsymutil.addOutputFileArg("liblumix.dSYM");
         break :dsymutil output;
     };
 
@@ -106,7 +106,7 @@ pub fn initShared(
 pub fn initMacOSUniversal(
     b: *std.Build,
     original_deps: *const SharedDeps,
-) !GhosttyLib {
+) !LumixLib {
     const aarch64 = try initStatic(b, &try original_deps.retarget(
         b,
         Config.genericMacOSTarget(b, .aarch64),
@@ -117,8 +117,8 @@ pub fn initMacOSUniversal(
     ));
 
     const universal = LipoStep.create(b, .{
-        .name = "ghostty",
-        .out_name = "libghostty.a",
+        .name = "lumix",
+        .out_name = "liblumix.a",
         .input_a = aarch64.output,
         .input_b = x86_64.output,
     });
@@ -133,17 +133,17 @@ pub fn initMacOSUniversal(
     };
 }
 
-pub fn install(self: *const GhosttyLib, name: []const u8) void {
+pub fn install(self: *const LumixLib, name: []const u8) void {
     const b = self.step.owner;
     const lib_install = b.addInstallLibFile(self.output, name);
     b.getInstallStep().dependOn(&lib_install.step);
 }
 
-pub fn installHeader(self: *const GhosttyLib) void {
+pub fn installHeader(self: *const LumixLib) void {
     const b = self.step.owner;
     const header_install = b.addInstallHeaderFile(
-        b.path("include/ghostty.h"),
-        "ghostty.h",
+        b.path("include/lumix.h"),
+        "lumix.h",
     );
     b.getInstallStep().dependOn(&header_install.step);
 }

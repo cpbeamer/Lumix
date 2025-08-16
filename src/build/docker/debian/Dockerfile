@@ -14,7 +14,7 @@ RUN DEBIAN_FRONTEND="noninteractive" apt-get -qq update && \
     lsb-release \
     libxml2-utils \
     pandoc \
-    # Ghostty Dependencies
+    # Lumix Dependencies
     libadwaita-1-dev \
     libgtk-4-dev && \
     # TODO: Add when this is updated to Debian 13++
@@ -44,5 +44,5 @@ RUN zig build \
     -Dapp-runtime=gtk \
     -fno-sys=gtk4-layer-shell
 
-RUN ./zig-out/bin/ghostty +version
+RUN ./zig-out/bin/lumix +version
 

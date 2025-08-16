@@ -35,7 +35,7 @@ pub fn init(self: *ImguiWidget) !void {
     errdefer cimgui.c.igDestroyContext(ig_ctx);
     cimgui.c.igSetCurrentContext(ig_ctx);
     const io: *cimgui.c.ImGuiIO = cimgui.c.igGetIO();
-    io.BackendPlatformName = "ghostty_gtk";
+    io.BackendPlatformName = "lumix_gtk";
 
     // Our OpenGL area for drawing
     const gl_area = gtk.GLArea.new();

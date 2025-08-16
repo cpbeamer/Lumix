@@ -1,16 +1,16 @@
 import SwiftUI
-import GhosttyKit
+import LumixKit
 
 struct TerminalCommandPaletteView: View {
     /// The surface that this command palette represents.
-    let surfaceView: Ghostty.SurfaceView
+    let surfaceView: Lumix.SurfaceView
 
     /// Set this to true to show the view, this will be set to false if any actions
     /// result in the view disappearing.
     @Binding var isPresented: Bool
 
     /// The configuration so we can lookup keyboard shortcuts.
-    @ObservedObject var ghosttyConfig: Ghostty.Config
+    @ObservedObject var lumixConfig: Lumix.Config
 
     /// The callback when an action is submitted.
     var onAction: ((String) -> Void)
@@ -23,7 +23,7 @@ struct TerminalCommandPaletteView: View {
                 return CommandOption(
                     title: c.title,
                     description: c.description,
-                    symbols: ghosttyConfig.keyboardShortcut(for: c.action)?.keyList
+                    symbols: lumixConfig.keyboardShortcut(for: c.action)?.keyList
                 ) {
                     onAction(c.action)
                 }
@@ -45,7 +45,7 @@ struct TerminalCommandPaletteView: View {
 
                         CommandPaletteView(
                             isPresented: $isPresented,
-                            backgroundColor: ghosttyConfig.backgroundColor,
+                            backgroundColor: lumixConfig.backgroundColor,
                             options: commandOptions
                         )
                         .transition(

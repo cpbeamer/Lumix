@@ -1,6 +1,6 @@
 //! The Inspector is a development tool to debug the terminal. This is
 //! useful for terminal application developers as well as people potentially
-//! debugging issues in Ghostty itself.
+//! debugging issues in Lumix itself.
 const Inspector = @This();
 
 const std = @import("std");
@@ -33,7 +33,7 @@ surface: *Surface,
 first_render: bool = true,
 
 /// Mouse state that we track in addition to normal mouse states that
-/// Ghostty always knows about.
+/// Lumix always knows about.
 mouse: struct {
     /// Last hovered x/y
     last_xpos: f64 = 0,

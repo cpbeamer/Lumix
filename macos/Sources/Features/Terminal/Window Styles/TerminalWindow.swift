@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import GhosttyKit
+import LumixKit
 
 /// The base class for all standalone, "normal" terminal windows. This sets the basic
 /// style and configuration of the window based on the app configuration.
@@ -15,7 +15,7 @@ class TerminalWindow: NSWindow {
     /// Reset split zoom button in titlebar
     private let resetZoomAccessory = NSTitlebarAccessoryViewController()
 
-    /// The configuration derived from the Ghostty config so we don't need to rely on references.
+    /// The configuration derived from the Lumix config so we don't need to rely on references.
     private(set) var derivedConfig: DerivedConfig = .init()
 
     /// Gets the terminal controller from the window controller.
@@ -45,7 +45,7 @@ class TerminalWindow: NSWindow {
         
         // All new windows are based on the app config at the time of creation.
         guard let appDelegate = NSApp.delegate as? AppDelegate else { return }
-        let config = appDelegate.ghostty.config
+        let config = appDelegate.lumix.config
 
         // Setup our initial config
         derivedConfig = .init(config)
@@ -152,7 +152,7 @@ class TerminalWindow: NSWindow {
 
     /// This identifier is attached to the tab bar view controller when we detect it being
     /// added.
-    static let tabBarIdentifier: NSUserInterfaceItemIdentifier = .init("_ghosttyTabBar")
+    static let tabBarIdentifier: NSUserInterfaceItemIdentifier = .init("_lumixTabBar")
 
     /// Returns true if there is a tab bar visible on this window.
     var hasTabBar: Bool {
@@ -325,7 +325,7 @@ class TerminalWindow: NSWindow {
     // MARK: Positioning And Styling
 
     /// This is called by the controller when there is a need to reset the window appearance.
-    func syncAppearance(_ surfaceConfig: Ghostty.SurfaceView.DerivedConfig) {
+    func syncAppearance(_ surfaceConfig: Lumix.SurfaceView.DerivedConfig) {
         // If our window is not visible, then we do nothing. Some things such as blurring
         // have no effect if the window is not visible. Ultimately, we'll have this called
         // at some point when a surface becomes focused.
@@ -349,8 +349,8 @@ class TerminalWindow: NSWindow {
             backgroundColor = .white.withAlphaComponent(0.001)
 
             if let appDelegate = NSApp.delegate as? AppDelegate {
-                ghostty_set_window_background_blur(
-                    appDelegate.ghostty.app,
+                lumix_set_window_background_blur(
+                    appDelegate.lumix.app,
                     Unmanaged.passUnretained(self).toOpaque())
             }
         } else {
@@ -368,7 +368,7 @@ class TerminalWindow: NSWindow {
     /// change the alpha channel again manually.
     var preferredBackgroundColor: NSColor? {
         if let terminalController, !terminalController.surfaceTree.isEmpty {
-            let surface: Ghostty.SurfaceView?
+            let surface: Lumix.SurfaceView?
 
             // If our focused surface borders the top then we prefer its background color
             if let focusedSurface = terminalController.focusedSurface,
@@ -426,7 +426,7 @@ class TerminalWindow: NSWindow {
     struct DerivedConfig {
         let backgroundColor: NSColor
         let backgroundOpacity: Double
-        let macosWindowButtons: Ghostty.MacOSWindowButtons
+        let macosWindowButtons: Lumix.MacOSWindowButtons
 
         init() {
             self.backgroundColor = NSColor.windowBackgroundColor
@@ -434,7 +434,7 @@ class TerminalWindow: NSWindow {
             self.macosWindowButtons = .visible
         }
 
-        init(_ config: Ghostty.Config) {
+        init(_ config: Lumix.Config) {
             self.backgroundColor = NSColor(config.backgroundColor)
             self.backgroundOpacity = config.backgroundOpacity
             self.macosWindowButtons = config.macosWindowButtons

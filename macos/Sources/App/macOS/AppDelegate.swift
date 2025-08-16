@@ -2,13 +2,13 @@ import AppKit
 import UserNotifications
 import OSLog
 import Sparkle
-import GhosttyKit
+import LumixKit
 
 class AppDelegate: NSObject,
                     ObservableObject,
                     NSApplicationDelegate,
                     UNUserNotificationCenterDelegate,
-                    GhosttyAppDelegate
+                    LumixAppDelegate
 {
     // The application logger. We should probably move this at some point to a dedicated
     // class/struct but for now it lives here! 🤷‍♂️
@@ -17,7 +17,7 @@ class AppDelegate: NSObject,
         category: String(describing: AppDelegate.self)
     )
 
-    /// Various menu items so that we can programmatically sync the keyboard shortcut with the Ghostty config
+    /// Various menu items so that we can programmatically sync the keyboard shortcut with the Lumix config
     @IBOutlet private var menuAbout: NSMenuItem?
     @IBOutlet private var menuServices: NSMenu?
     @IBOutlet private var menuCheckForUpdates: NSMenuItem?
@@ -82,18 +82,18 @@ class AppDelegate: NSObject,
     /// seconds since the process was launched.
     private var applicationLaunchTime: TimeInterval = 0
 
-    /// This is the current configuration from the Ghostty configuration that we need.
+    /// This is the current configuration from the Lumix configuration that we need.
     private var derivedConfig: DerivedConfig = DerivedConfig()
 
-    /// The ghostty global state. Only one per process.
-    let ghostty: Ghostty.App = Ghostty.App()
+    /// The lumix global state. Only one per process.
+    let lumix: Lumix.App = Lumix.App()
 
     /// The global undo manager for app-level state such as window restoration.
     lazy var undoManager = ExpiringUndoManager()
 
     /// Our quick terminal. This starts out uninitialized and only initializes if used.
     private(set) lazy var quickController = QuickTerminalController(
-        ghostty,
+        lumix,
         position: derivedConfig.quickTerminalPosition
     )
 
@@ -134,7 +134,7 @@ class AppDelegate: NSObject,
 
         super.init()
 
-        ghostty.delegate = self
+        lumix.delegate = self
     }
 
     //MARK: - NSApplicationDelegate
@@ -163,7 +163,7 @@ class AppDelegate: NSObject,
         }
 
         // Initial config loading
-        ghosttyConfigDidChange(config: ghostty.config)
+        lumixConfigDidChange(config: lumix.config)
 
         // Start our update checker.
         updaterController.startUpdater()
@@ -171,7 +171,7 @@ class AppDelegate: NSObject,
         // Register our service provider. This must happen after everything is initialized.
         NSApp.servicesProvider = ServiceProvider()
 
-        // This registers the Ghostty => Services menu to exist.
+        // This registers the Lumix => Services menu to exist.
         NSApp.servicesMenu = menuServices
 
         // Setup a local event monitor for app-level keyboard shortcuts. See
@@ -195,37 +195,37 @@ class AppDelegate: NSObject,
         )
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(ghosttyConfigDidChange(_:)),
-            name: .ghosttyConfigDidChange,
+            selector: #selector(lumixConfigDidChange(_:)),
+            name: .lumixConfigDidChange,
             object: nil
         )
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(ghosttyBellDidRing(_:)),
-            name: .ghosttyBellDidRing,
+            selector: #selector(lumixBellDidRing(_:)),
+            name: .lumixBellDidRing,
             object: nil
         )
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(ghosttyNewWindow(_:)),
-            name: Ghostty.Notification.ghosttyNewWindow,
+            selector: #selector(lumixNewWindow(_:)),
+            name: Lumix.Notification.lumixNewWindow,
             object: nil)
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(ghosttyNewTab(_:)),
-            name: Ghostty.Notification.ghosttyNewTab,
+            selector: #selector(lumixNewTab(_:)),
+            name: Lumix.Notification.lumixNewTab,
             object: nil)
 
         // Configure user notifications
         let actions = [
-            UNNotificationAction(identifier: Ghostty.userNotificationActionShow, title: "Show")
+            UNNotificationAction(identifier: Lumix.userNotificationActionShow, title: "Show")
         ]
 
         let center = UNUserNotificationCenter.current()
 
         center.setNotificationCategories([
             UNNotificationCategory(
-                identifier: Ghostty.userNotificationCategory,
+                identifier: Lumix.userNotificationCategory,
                 actions: actions,
                 intentIdentifiers: [],
                 options: [.customDismissAction]
@@ -233,21 +233,21 @@ class AppDelegate: NSObject,
         ])
         center.delegate = self
 
-        // Observe our appearance so we can report the correct value to libghostty.
+        // Observe our appearance so we can report the correct value to liblumix.
         self.appearanceObserver = NSApplication.shared.observe(
             \.effectiveAppearance,
              options: [.new, .initial]
         ) { _, change in
             guard let appearance = change.newValue else { return }
-            guard let app = self.ghostty.app else { return }
-            let scheme: ghostty_color_scheme_e
+            guard let app = self.lumix.app else { return }
+            let scheme: lumix_color_scheme_e
             if (appearance.isDark) {
-                scheme = GHOSTTY_COLOR_SCHEME_DARK
+                scheme = LUMIX_COLOR_SCHEME_DARK
             } else {
-                scheme = GHOSTTY_COLOR_SCHEME_LIGHT
+                scheme = LUMIX_COLOR_SCHEME_LIGHT
             }
 
-            ghostty_app_set_color_scheme(app, scheme)
+            lumix_app_set_color_scheme(app, scheme)
         }
 
         // Setup our menu
@@ -257,7 +257,7 @@ class AppDelegate: NSObject,
         setupSignals()
         
         // If we launched via zig run then we need to force foreground.
-        if Ghostty.launchSource == .zig_run {
+        if Lumix.launchSource == .zig_run {
             // This never gets called until we click the dock icon. This forces it
             // activate immediately.
             applicationDidBecomeActive(.init(name: NSApplication.didBecomeActiveNotification))
@@ -282,6 +282,9 @@ class AppDelegate: NSObject,
         // First launch stuff
         if (!applicationHasBecomeActive) {
             applicationHasBecomeActive = true
+            
+            // Perform shell setup on first run
+            ShellSetupManager.shared.performSetupIfNeeded(config: derivedConfig)
 
             // Let's launch our first window. We only do this if we have no other windows. It
             // is possible to have other windows in a few scenarios:
@@ -289,7 +292,7 @@ class AppDelegate: NSObject,
             //   - if we're restoring from persisted state
             if TerminalController.all.isEmpty && derivedConfig.initialWindow {
                 undoManager.disableUndoRegistration()
-                _ = TerminalController.newWindow(ghostty)
+                _ = TerminalController.newWindow(lumix)
                 undoManager.enableUndoRegistration()
             }
         }
@@ -316,7 +319,7 @@ class AppDelegate: NSObject,
 
         // If the user is shutting down, restarting, or logging out, we don't confirm quit.
         why: if let event = NSAppleEventManager.shared().currentAppleEvent {
-            // If all Ghostty windows are in the background (i.e. you Cmd-Q from the Cmd-Tab
+            // If all Lumix windows are in the background (i.e. you Cmd-Q from the Cmd-Tab
             // view), then this is null. I don't know why (pun intended) but we have to
             // guard against it.
             guard let keyword = AEKeyword("why?") else { break why }
@@ -339,13 +342,13 @@ class AppDelegate: NSObject,
         }
 
         // If our app says we don't need to confirm, we can exit now.
-        if (!ghostty.needsConfirmQuit) { return .terminateNow }
+        if (!lumix.needsConfirmQuit) { return .terminateNow }
 
         // We have some visible window. Show an app-wide modal to confirm quitting.
         let alert = NSAlert()
-        alert.messageText = "Quit Ghostty?"
+        alert.messageText = "Quit Lumix?"
         alert.informativeText = "All terminal sessions will be terminated."
-        alert.addButton(withTitle: "Close Ghostty")
+        alert.addButton(withTitle: "Close Lumix")
         alert.addButton(withTitle: "Cancel")
         alert.alertStyle = .warning
         switch (alert.runModal()) {
@@ -383,12 +386,12 @@ class AppDelegate: NSObject,
         guard applicationHasBecomeActive else { return true }
 
         // No visible windows, open a new one.
-        _ = TerminalController.newWindow(ghostty)
+        _ = TerminalController.newWindow(lumix)
         return false
     }
 
     func application(_ sender: NSApplication, openFile filename: String) -> Bool {
-        // Ghostty will validate as well but we can avoid creating an entirely new
+        // Lumix will validate as well but we can avoid creating an entirely new
         // surface by doing our own validation here. We can also show a useful error
         // this way.
 
@@ -396,14 +399,14 @@ class AppDelegate: NSObject,
         guard FileManager.default.fileExists(atPath: filename, isDirectory: &isDirectory) else { return false }
 
         // Initialize the surface config which will be used to create the tab or window for the opened file.
-        var config = Ghostty.SurfaceConfiguration()
+        var config = Lumix.SurfaceConfiguration()
 
         if (isDirectory.boolValue) {
             // When opening a directory, create a new tab in the main
             // window with that as the working directory.
             // If no windows exist, a new one will be created.
             config.workingDirectory = filename
-            _ = TerminalController.newTab(ghostty, withBaseConfig: config)
+            _ = TerminalController.newTab(lumix, withBaseConfig: config)
         } else {
             // When opening a file, we want to execute the file. To do this, we
             // don't override the command directly, because it won't load the
@@ -416,7 +419,7 @@ class AppDelegate: NSObject,
             // paths in scripts work.
             config.workingDirectory = (filename as NSString).deletingLastPathComponent
 
-            _ = TerminalController.newWindow(ghostty, withBaseConfig: config)
+            _ = TerminalController.newWindow(lumix, withBaseConfig: config)
         }
 
         return true
@@ -443,8 +446,8 @@ class AppDelegate: NSObject,
         let sigusr2 = DispatchSource.makeSignalSource(signal: SIGUSR2, queue: .main)
         sigusr2.setEventHandler { [weak self] in
             guard let self else { return }
-            Ghostty.logger.info("reloading configuration in response to SIGUSR2")
-            self.ghostty.reloadConfig()
+            Lumix.logger.info("reloading configuration in response to SIGUSR2")
+            self.lumix.reloadConfig()
         }
 
         // The signal source starts unactivated, so we have to resume it once
@@ -496,9 +499,9 @@ class AppDelegate: NSObject,
         self.menuFloatOnTop?.setImageIfDesired(systemSymbolName: "square.filled.on.square")
     }
 
-    /// Sync all of our menu item keyboard shortcuts with the Ghostty configuration.
-    private func syncMenuShortcuts(_ config: Ghostty.Config) {
-        guard ghostty.readiness == .ready else { return }
+    /// Sync all of our menu item keyboard shortcuts with the Lumix configuration.
+    private func syncMenuShortcuts(_ config: Lumix.Config) {
+        guard lumix.readiness == .ready else { return }
 
         syncMenuShortcut(config, action: "check_for_updates", menuItem: self.menuCheckForUpdates)
         syncMenuShortcut(config, action: "open_config", menuItem: self.menuOpenConfig)
@@ -550,7 +553,7 @@ class AppDelegate: NSObject,
         syncMenuShortcut(config, action: "toggle_secure_input", menuItem: self.menuSecureInput)
 
         // This menu item is NOT synced with the configuration because it disables macOS
-        // global fullscreen keyboard shortcut. The shortcut in the Ghostty config will continue
+        // global fullscreen keyboard shortcut. The shortcut in the Lumix config will continue
         // to work but it won't be reflected in the menu item.
         //
         // syncMenuShortcut(config, action: "toggle_fullscreen", menuItem: self.menuToggleFullScreen)
@@ -560,8 +563,8 @@ class AppDelegate: NSObject,
     }
 
     /// Syncs a single menu shortcut for the given action. The action string is the same
-    /// action string used for the Ghostty configuration.
-    private func syncMenuShortcut(_ config: Ghostty.Config, action: String, menuItem: NSMenuItem?) {
+    /// action string used for the Lumix configuration.
+    private func syncMenuShortcut(_ config: Lumix.Config, action: String, menuItem: NSMenuItem?) {
         guard let menu = menuItem else { return }
         guard let shortcut = config.keyboardShortcut(for: action) else {
             // No shortcut, clear the menu item
@@ -594,18 +597,18 @@ class AppDelegate: NSObject,
         guard NSApp.mainWindow == nil else { return event }
 
         // If this event as-is would result in a key binding then we send it.
-        if let app = ghostty.app {
-            var ghosttyEvent = event.ghosttyKeyEvent(GHOSTTY_ACTION_PRESS)
+        if let app = lumix.app {
+            var lumixEvent = event.lumixKeyEvent(LUMIX_ACTION_PRESS)
             let match = (event.characters ?? "").withCString { ptr in
-                ghosttyEvent.text = ptr
-                if !ghostty_app_key_is_binding(app, ghosttyEvent) {
+                lumixEvent.text = ptr
+                if !lumix_app_key_is_binding(app, lumixEvent) {
                     return false
                 }
 
-                return ghostty_app_key(app, ghosttyEvent)
+                return lumix_app_key(app, lumixEvent)
             }
 
-            // If the key was handled by Ghostty we stop the event chain. If
+            // If the key was handled by Lumix we stop the event chain. If
             // the key wasn't handled then we let it fall through and continue
             // processing. This is important because some bindings may have no
             // affect at this scope.
@@ -621,15 +624,15 @@ class AppDelegate: NSObject,
         }
 
         // If we reach this point then we try to process the key event
-        // through the Ghostty key mechanism.
+        // through the Lumix key mechanism.
 
-        // Ghostty must be loaded
-        guard let ghostty = self.ghostty.app else { return event }
+        // Lumix must be loaded
+        guard let lumix = self.lumix.app else { return event }
 
-        // Build our event input and call ghostty
-        if (ghostty_app_key(ghostty, event.ghosttyKeyEvent(GHOSTTY_ACTION_PRESS))) {
+        // Build our event input and call lumix
+        if (lumix_app_key(lumix, event.lumixKeyEvent(LUMIX_ACTION_PRESS))) {
             // The key was used so we want to stop it from going to our Mac app
-            Ghostty.logger.debug("local key event handled event=\(event)")
+            Lumix.logger.debug("local key event handled event=\(event)")
             return nil
         }
 
@@ -645,29 +648,29 @@ class AppDelegate: NSObject,
         self.menuQuickTerminal?.state = if (quickController.visible) { .on } else { .off }
     }
 
-    @objc private func ghosttyConfigDidChange(_ notification: Notification) {
+    @objc private func lumixConfigDidChange(_ notification: Notification) {
         // We only care if the configuration is a global configuration, not a surface one.
         guard notification.object == nil else { return }
 
         // Get our managed configuration object out
         guard let config = notification.userInfo?[
-            Notification.Name.GhosttyConfigChangeKey
-        ] as? Ghostty.Config else { return }
+            Notification.Name.LumixConfigChangeKey
+        ] as? Lumix.Config else { return }
 
-        ghosttyConfigDidChange(config: config)
+        lumixConfigDidChange(config: config)
     }
 
-    @objc private func ghosttyBellDidRing(_ notification: Notification) {
-        if (ghostty.config.bellFeatures.contains(.attention)) {
+    @objc private func lumixBellDidRing(_ notification: Notification) {
+        if (lumix.config.bellFeatures.contains(.attention)) {
             // Bounce the dock icon if we're not focused.
             NSApp.requestUserAttention(.informationalRequest)
 
             // Handle setting the dock badge based on permissions
-            ghosttyUpdateBadgeForBell()
+            lumixUpdateBadgeForBell()
         }
     }
 
-    private func ghosttyUpdateBadgeForBell() {
+    private func lumixUpdateBadgeForBell() {
         let center = UNUserNotificationCenter.current()
         center.getNotificationSettings { settings in
             switch settings.authorizationStatus {
@@ -706,24 +709,24 @@ class AppDelegate: NSObject,
         }
     }
 
-    @objc private func ghosttyNewWindow(_ notification: Notification) {
-        let configAny = notification.userInfo?[Ghostty.Notification.NewSurfaceConfigKey]
-        let config = configAny as? Ghostty.SurfaceConfiguration
-        _ = TerminalController.newWindow(ghostty, withBaseConfig: config)
+    @objc private func lumixNewWindow(_ notification: Notification) {
+        let configAny = notification.userInfo?[Lumix.Notification.NewSurfaceConfigKey]
+        let config = configAny as? Lumix.SurfaceConfiguration
+        _ = TerminalController.newWindow(lumix, withBaseConfig: config)
     }
 
-    @objc private func ghosttyNewTab(_ notification: Notification) {
-        guard let surfaceView = notification.object as? Ghostty.SurfaceView else { return }
+    @objc private func lumixNewTab(_ notification: Notification) {
+        guard let surfaceView = notification.object as? Lumix.SurfaceView else { return }
         guard let window = surfaceView.window else { return }
 
         // We only want to listen to new tabs if the focused parent is
         // a regular terminal controller.
         guard window.windowController is TerminalController else { return }
 
-        let configAny = notification.userInfo?[Ghostty.Notification.NewSurfaceConfigKey]
-        let config = configAny as? Ghostty.SurfaceConfiguration
+        let configAny = notification.userInfo?[Lumix.Notification.NewSurfaceConfigKey]
+        let config = configAny as? Lumix.SurfaceConfiguration
 
-        _ = TerminalController.newTab(ghostty, from: window, withBaseConfig: config)
+        _ = TerminalController.newTab(lumix, from: window, withBaseConfig: config)
     }
 
     private func setDockBadge(_ label: String? = "•") {
@@ -731,7 +734,7 @@ class AppDelegate: NSObject,
         NSApp.dockTile.display()
     }
 
-    private func ghosttyConfigDidChange(config: Ghostty.Config) {
+    private func lumixConfigDidChange(config: Lumix.Config) {
         // Update the config we need to store
         self.derivedConfig = DerivedConfig(config)
 
@@ -787,8 +790,8 @@ class AppDelegate: NSObject,
         }
 
         // We need to handle our global event tap depending on if there are global
-        // events that we care about in Ghostty.
-        if (ghostty_app_has_global_keybinds(ghostty.app!)) {
+        // events that we care about in Lumix.
+        if (lumix_app_has_global_keybinds(lumix.app!)) {
             if (timeSinceLaunch > 5) {
                 // If the process has been running for awhile we enable right away
                 // because no windows are likely to pop up.
@@ -837,7 +840,7 @@ class AppDelegate: NSObject,
         case .customStyle:
             guard let ghostColor = config.macosIconGhostColor else { break }
             guard let screenColors = config.macosIconScreenColor else { break }
-            guard let icon = ColorizedGhosttyIcon(
+            guard let icon = ColorizedLumixIcon(
                 screenColors: screenColors,
                 ghostColor: ghostColor,
                 frame: config.macosIconFrame
@@ -847,8 +850,8 @@ class AppDelegate: NSObject,
     }
 
     /// Sync the appearance of our app with the theme specified in the config.
-    private func syncAppearance(config: Ghostty.Config) {
-        NSApplication.shared.appearance = .init(ghosttyConfig: config)
+    private func syncAppearance(config: Lumix.Config) {
+        NSApplication.shared.appearance = .init(lumixConfig: config)
     }
 
     //MARK: - Restorable State
@@ -873,7 +876,7 @@ class AppDelegate: NSObject,
         didReceive: UNNotificationResponse,
         withCompletionHandler: () -> Void
     ) {
-        ghostty.handleUserNotification(response: didReceive)
+        lumix.handleUserNotification(response: didReceive)
         withCompletionHandler()
     }
 
@@ -882,14 +885,14 @@ class AppDelegate: NSObject,
         willPresent: UNNotification,
         withCompletionHandler: (UNNotificationPresentationOptions) -> Void
     ) {
-        let shouldPresent = ghostty.shouldPresentNotification(notification: willPresent)
+        let shouldPresent = lumix.shouldPresentNotification(notification: willPresent)
         let options: UNNotificationPresentationOptions = shouldPresent ? [.banner, .sound] : []
         withCompletionHandler(options)
     }
 
-    //MARK: - GhosttyAppDelegate
+    //MARK: - LumixAppDelegate
 
-    func findSurface(forUUID uuid: UUID) -> Ghostty.SurfaceView? {
+    func findSurface(forUUID uuid: UUID) -> Lumix.SurfaceView? {
         for c in TerminalController.all {
             for view in c.surfaceTree {
                 if view.uuid == uuid {
@@ -914,7 +917,7 @@ class AppDelegate: NSObject,
 
     //MARK: - Global State
 
-    func setSecureInput(_ mode: Ghostty.SetSecureInput) {
+    func setSecureInput(_ mode: Lumix.SetSecureInput) {
         let input = SecureInput.shared
         switch (mode) {
         case .on:
@@ -933,11 +936,11 @@ class AppDelegate: NSObject,
     //MARK: - IB Actions
 
     @IBAction func openConfig(_ sender: Any?) {
-        Ghostty.App.openConfig()
+        Lumix.App.openConfig()
     }
 
     @IBAction func reloadConfig(_ sender: Any?) {
-        ghostty.reloadConfig()
+        lumix.reloadConfig()
     }
 
     @IBAction func checkForUpdates(_ sender: Any?) {
@@ -945,7 +948,7 @@ class AppDelegate: NSObject,
     }
 
     @IBAction func newWindow(_ sender: Any?) {
-        _ = TerminalController.newWindow(ghostty)
+        _ = TerminalController.newWindow(lumix)
 
         // We also activate our app so that it becomes front. This may be
         // necessary for the dock menu.
@@ -953,7 +956,7 @@ class AppDelegate: NSObject,
     }
 
     @IBAction func newTab(_ sender: Any?) {
-        _ = TerminalController.newTab(ghostty)
+        _ = TerminalController.newTab(lumix)
 
         // We also activate our app so that it becomes front. This may be
         // necessary for the dock menu.
@@ -970,7 +973,7 @@ class AppDelegate: NSObject,
     }
 
     @IBAction func showHelp(_ sender: Any) {
-        guard let url = URL(string: "https://ghostty.org/docs") else { return }
+        guard let url = URL(string: "https://lumix.org/docs") else { return }
         NSWorkspace.shared.open(url)
     }
 
@@ -982,12 +985,12 @@ class AppDelegate: NSObject,
         quickController.toggle()
     }
 
-    /// Toggles visibility of all Ghosty Terminal windows. When hidden, activates Ghostty as the frontmost application
+    /// Toggles visibility of all Ghosty Terminal windows. When hidden, activates Lumix as the frontmost application
     @IBAction func toggleVisibility(_ sender: Any) {
         // If we have focus, then we hide all windows.
         if NSApp.isActive {
             // Toggle visibility doesn't do anything if the focused window is native
-            // fullscreen. This is only relevant if Ghostty is active.
+            // fullscreen. This is only relevant if Lumix is active.
             guard let keyWindow = NSApp.keyWindow,
                   !keyWindow.styleMask.contains(.fullScreen) else { return }
 
@@ -1034,7 +1037,7 @@ class AppDelegate: NSObject,
             self.quickTerminalPosition = .top
         }
 
-        init(_ config: Ghostty.Config) {
+        init(_ config: Lumix.Config) {
             self.initialWindow = config.initialWindow
             self.shouldQuitAfterLastWindowClosed = config.shouldQuitAfterLastWindowClosed
             self.quickTerminalPosition = config.quickTerminalPosition

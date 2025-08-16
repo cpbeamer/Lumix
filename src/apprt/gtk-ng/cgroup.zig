@@ -1,4 +1,4 @@
-/// Contains all the logic for putting the Ghostty process and
+/// Contains all the logic for putting the Lumix process and
 /// each individual surface into its own cgroup.
 const std = @import("std");
 const assert = std.debug.assert;
@@ -131,7 +131,7 @@ fn createScope(
     var name_buf: [256]u8 = undefined;
     const name = std.fmt.bufPrintZ(
         &name_buf,
-        "app-ghostty-transient-{}.scope",
+        "app-lumix-transient-{}.scope",
         .{pid},
     ) catch unreachable;
 

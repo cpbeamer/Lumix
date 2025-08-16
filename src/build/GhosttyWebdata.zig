@@ -1,6 +1,6 @@
-//! GhosttyWebdata generates all the Ghostty website data that is
+//! LumixWebdata generates all the Lumix website data that is
 //! merged with the website for things like config references.
-const GhosttyWebdata = @This();
+const LumixWebdata = @This();
 
 const std = @import("std");
 const Config = @import("Config.zig");
@@ -11,7 +11,7 @@ steps: []*std.Build.Step,
 pub fn init(
     b: *std.Build,
     deps: *const SharedDeps,
-) !GhosttyWebdata {
+) !LumixWebdata {
     var steps = std.ArrayList(*std.Build.Step).init(b.allocator);
     errdefer steps.deinit();
 
@@ -45,7 +45,7 @@ pub fn init(
 
         try steps.append(&b.addInstallFile(
             webgen_config_out,
-            "share/ghostty/webdata/config.mdx",
+            "share/lumix/webdata/config.mdx",
         ).step);
     }
 
@@ -74,7 +74,7 @@ pub fn init(
 
         try steps.append(&b.addInstallFile(
             webgen_actions_out,
-            "share/ghostty/webdata/actions.mdx",
+            "share/lumix/webdata/actions.mdx",
         ).step);
     }
 
@@ -103,14 +103,14 @@ pub fn init(
 
         try steps.append(&b.addInstallFile(
             webgen_commands_out,
-            "share/ghostty/webdata/commands.mdx",
+            "share/lumix/webdata/commands.mdx",
         ).step);
     }
 
     return .{ .steps = steps.items };
 }
 
-pub fn install(self: *const GhosttyWebdata) void {
+pub fn install(self: *const LumixWebdata) void {
     const b = self.steps[0].owner;
     for (self.steps) |step| b.getInstallStep().dependOn(step);
 }

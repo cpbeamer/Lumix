@@ -1,4 +1,4 @@
-const GhosttyDist = @This();
+const LumixDist = @This();
 
 const std = @import("std");
 const Config = @import("Config.zig");
@@ -16,7 +16,7 @@ archive_step: *std.Build.Step,
 /// The step to depend on for checking the dist
 check_step: *std.Build.Step,
 
-pub fn init(b: *std.Build, cfg: *const Config) !GhosttyDist {
+pub fn init(b: *std.Build, cfg: *const Config) !LumixDist {
     // Get the resources we're going to inject into the source tarball.
     const alloc = b.allocator;
     var resources: std.ArrayListUnmanaged(Resource) = .empty;
@@ -41,12 +41,12 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyDist {
         "--format=tgz",
     });
 
-    // embed the Ghostty version in the tarball
+    // embed the Lumix version in the tarball
     {
         const version = b.addWriteFiles().add("VERSION", b.fmt("{}", .{cfg.version}));
         // --add-file uses the most recent --prefix to determine the path
         // in the archive to copy the file (the directory only).
-        git_archive.addArg(b.fmt("--prefix=ghostty-{}/", .{
+        git_archive.addArg(b.fmt("--prefix=lumix-{}/", .{
             cfg.version,
         }));
         git_archive.addPrefixedFileArg("--add-file=", version);
@@ -65,7 +65,7 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyDist {
 
         // --add-file uses the most recent --prefix to determine the path
         // in the archive to copy the file (the directory only).
-        git_archive.addArg(b.fmt("--prefix=ghostty-{}/{s}/", .{
+        git_archive.addArg(b.fmt("--prefix=lumix-{}/{s}/", .{
             cfg.version,
             std.fs.path.dirname(resource.dist).?,
         }));
@@ -77,11 +77,11 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyDist {
         // This is important. Standard source tarballs extract into
         // a directory named `project-version`. This is expected by
         // standard tooling such as debhelper and rpmbuild.
-        b.fmt("--prefix=ghostty-{}/", .{cfg.version}),
+        b.fmt("--prefix=lumix-{}/", .{cfg.version}),
         "-o",
     });
     const output = git_archive.addOutputFileArg(b.fmt(
-        "ghostty-{}.tar.gz",
+        "lumix-{}.tar.gz",
         .{cfg.version},
     ));
     git_archive.addArg("HEAD");
@@ -89,7 +89,7 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyDist {
     // The install step to put the dist into the build directory.
     const install = b.addInstallFile(
         output,
-        b.fmt("dist/ghostty-{}.tar.gz", .{cfg.version}),
+        b.fmt("dist/lumix-{}.tar.gz", .{cfg.version}),
     );
 
     // The check step to ensure the archive works.
@@ -97,11 +97,11 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyDist {
     check.addFileArg(output);
     check.addArg("-C");
 
-    // This is the root Ghostty source dir of the extracted source tarball.
+    // This is the root Lumix source dir of the extracted source tarball.
     // i.e. this is way `build.zig` is.
     const extract_dir = check
-        .addOutputDirectoryArg("ghostty")
-        .path(b, b.fmt("ghostty-{}", .{cfg.version}));
+        .addOutputDirectoryArg("lumix")
+        .path(b, b.fmt("lumix-{}", .{cfg.version}));
 
     // Check that tests pass within the extracted directory. This isn't
     // a fully hermetic test because we're sharing the Zig cache. In
@@ -142,7 +142,7 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyDist {
 }
 
 /// A dist resource is a resource that is built and distributed as part
-/// of the source tarball with Ghostty. These aren't committed to the Git
+/// of the source tarball with Lumix. These aren't committed to the Git
 /// repository but are built as part of the `zig build dist` command.
 /// The purpose is to limit the number of build-time dependencies required
 /// for downstream users and packagers.

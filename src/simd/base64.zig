@@ -1,22 +1,22 @@
 const std = @import("std");
 
 // base64.cpp
-extern "c" fn ghostty_simd_base64_max_length(
+extern "c" fn lumix_simd_base64_max_length(
     input: [*]const u8,
     len: usize,
 ) usize;
-extern "c" fn ghostty_simd_base64_decode(
+extern "c" fn lumix_simd_base64_decode(
     input: [*]const u8,
     len: usize,
     output: [*]u8,
 ) isize;
 
 pub fn maxLen(input: []const u8) usize {
-    return ghostty_simd_base64_max_length(input.ptr, input.len);
+    return lumix_simd_base64_max_length(input.ptr, input.len);
 }
 
 pub fn decode(input: []const u8, output: []u8) error{Base64Invalid}![]const u8 {
-    const res = ghostty_simd_base64_decode(input.ptr, input.len, output.ptr);
+    const res = lumix_simd_base64_decode(input.ptr, input.len, output.ptr);
     if (res < 0) return error.Base64Invalid;
     return output[0..@intCast(res)];
 }

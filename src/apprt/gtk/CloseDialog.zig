@@ -84,7 +84,7 @@ pub const Target = union(enum) {
 
     pub fn title(self: Target) [*:0]const u8 {
         return switch (self) {
-            .app => i18n._("Quit Ghostty?"),
+            .app => i18n._("Quit Lumix?"),
             .window => i18n._("Close Window?"),
             .tab => i18n._("Close Tab?"),
             .surface => i18n._("Close Split?"),

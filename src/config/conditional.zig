@@ -3,7 +3,7 @@ const builtin = @import("builtin");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 
-/// Conditionals in Ghostty configuration are based on a static, typed
+/// Conditionals in Lumix configuration are based on a static, typed
 /// state of the world instead of a dynamic key-value set. This simplifies
 /// the implementation, allows for better type checking, and enables a
 /// typed C API.

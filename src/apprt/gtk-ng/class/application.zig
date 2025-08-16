@@ -40,11 +40,11 @@ const CloseConfirmationDialog = @import("close_confirmation_dialog.zig").CloseCo
 const ConfigErrorsDialog = @import("config_errors_dialog.zig").ConfigErrorsDialog;
 const GlobalShortcuts = @import("global_shortcuts.zig").GlobalShortcuts;
 
-const log = std.log.scoped(.gtk_ghostty_application);
+const log = std.log.scoped(.gtk_lumix_application);
 
-/// The primary entrypoint for the Ghostty GTK application.
+/// The primary entrypoint for the Lumix GTK application.
 ///
-/// This requires a `ghostty.App` and `ghostty.Config` and takes
+/// This requires a `lumix.App` and `lumix.Config` and takes
 /// care of the rest. Call `run` to run the application to completion.
 pub const Application = extern struct {
     /// This type creates a new GObject class. Since the Application is
@@ -66,7 +66,7 @@ pub const Application = extern struct {
     parent_instance: Parent,
     pub const Parent = adw.Application;
     pub const getGObjectType = gobject.ext.defineClass(Self, .{
-        .name = "GhosttyApplication",
+        .name = "LumixApplication",
         .classInit = &Class.init,
         .parent_class = &Class.parent,
         .private = .{ .Type = Private, .offset = &Private.offset },
@@ -95,11 +95,11 @@ pub const Application = extern struct {
 
     const Private = struct {
         /// The apprt App. This is annoying that we need this it'd be
-        /// nicer to just make THIS the apprt app but the current libghostty
+        /// nicer to just make THIS the apprt app but the current liblumix
         /// API doesn't allow that.
         rt_app: *ApprtApp,
 
-        /// The libghostty App instance.
+        /// The liblumix App instance.
         core_app: *CoreApp,
 
         /// The configuration for the application.
@@ -138,7 +138,7 @@ pub const Application = extern struct {
         /// glib source for our signal handler.
         signal_source: ?c_uint = null,
 
-        /// CSS Provider for any styles based on Ghostty configuration values.
+        /// CSS Provider for any styles based on Lumix configuration values.
         css_provider: *gtk.CssProvider,
 
         /// Providers for loading custom stylesheets defined by user
@@ -151,7 +151,7 @@ pub const Application = extern struct {
     /// properties globally.
     ///
     /// This asserts that there is a default application and that the
-    /// default application is a GhosttyApplication. The program would have
+    /// default application is a LumixApplication. The program would have
     /// to be in a very bad state for this to be violated.
     pub fn default() *Self {
         const app = gio.Application.getDefault().?;
@@ -233,7 +233,7 @@ pub const Application = extern struct {
 
         // Our app ID determines uniqueness and maps to our desktop file.
         // We append "-debug" to the ID if we're in debug mode so that we
-        // can develop Ghostty in Ghostty.
+        // can develop Lumix in Lumix.
         const app_id: [:0]const u8 = app_id: {
             if (config.class) |class| {
                 if (gio.Application.idIsValid(class) != 0) {
@@ -297,7 +297,7 @@ pub const Application = extern struct {
             // Force the resource path to a known value so it doesn't depend
             // on the app id (which changes between debug/release and can be
             // user-configured) and force it to load in compiled resources.
-            .resource_base_path = "/com/mitchellh/ghostty",
+            .resource_base_path = "/com/mitchellh/lumix",
         });
 
         // Setup our private state. More setup is done in the init
@@ -368,7 +368,7 @@ pub const Application = extern struct {
 
     /// Run the application. This is a replacement for `gio.Application.run`
     /// because we want more tight control over our event loop so we can
-    /// integrate it with libghostty.
+    /// integrate it with liblumix.
     pub fn run(self: *Self) !void {
         // Based on the actual `gio.Application.run` implementation:
         // https://github.com/GNOME/glib/blob/a8e8b742e7926e33eb635a8edceac74cf239d6ed/gio/gapplication.c#L2533
@@ -412,7 +412,7 @@ pub const Application = extern struct {
 
         // This just calls the `activate` signal but its part of the normal startup
         // routine so we just call it, but only if the config allows it (this allows
-        // for launching Ghostty in the "background" without immediately opening
+        // for launching Lumix in the "background" without immediately opening
         // a window). An initial window will not be immediately created if we were
         // launched by D-Bus activation or systemd.  D-Bus activation will send it's
         // own `activate` or `new-window` signal later.
@@ -449,7 +449,7 @@ pub const Application = extern struct {
         while (priv.running) {
             _ = glib.MainContext.iteration(ctx, 1);
 
-            // Tick the core Ghostty terminal app
+            // Tick the core Lumix terminal app
             try priv.core_app.tick(priv.rt_app);
 
             // Check if we must quit based on the current state.
@@ -763,19 +763,19 @@ pub const Application = extern struct {
         }
 
         switch (window_theme) {
-            .ghostty => try writer.print(
+            .lumix => try writer.print(
                 \\:root {{
-                \\  --ghostty-fg: rgb({d},{d},{d});
-                \\  --ghostty-bg: rgb({d},{d},{d});
-                \\  --headerbar-fg-color: var(--ghostty-fg);
-                \\  --headerbar-bg-color: var(--ghostty-bg);
+                \\  --lumix-fg: rgb({d},{d},{d});
+                \\  --lumix-bg: rgb({d},{d},{d});
+                \\  --headerbar-fg-color: var(--lumix-fg);
+                \\  --headerbar-bg-color: var(--lumix-bg);
                 \\  --headerbar-backdrop-color: oklab(from var(--headerbar-bg-color) calc(l * 0.9) a b / alpha);
-                \\  --overview-fg-color: var(--ghostty-fg);
-                \\  --overview-bg-color: var(--ghostty-bg);
-                \\  --popover-fg-color: var(--ghostty-fg);
-                \\  --popover-bg-color: var(--ghostty-bg);
-                \\  --window-fg-color: var(--ghostty-fg);
-                \\  --window-bg-color: var(--ghostty-bg);
+                \\  --overview-fg-color: var(--lumix-fg);
+                \\  --overview-bg-color: var(--lumix-bg);
+                \\  --popover-fg-color: var(--lumix-fg);
+                \\  --popover-bg-color: var(--lumix-bg);
+                \\  --window-fg-color: var(--lumix-fg);
+                \\  --window-bg-color: var(--lumix-bg);
                 \\}}
                 \\windowhandle {{
                 \\  background-color: var(--headerbar-bg-color);
@@ -972,7 +972,7 @@ pub const Application = extern struct {
     }
 
     //---------------------------------------------------------------
-    // Libghostty Callbacks
+    // Liblumix Callbacks
 
     pub fn wakeup(self: *Self) void {
         _ = self;
@@ -1071,7 +1071,7 @@ pub const Application = extern struct {
         // Setup our initial light/dark
         const style = self.as(adw.Application).getStyleManager();
         style.setColorScheme(switch (config.@"window-theme") {
-            .auto, .ghostty => auto: {
+            .auto, .lumix => auto: {
                 const lum = config.background.toTerminalRGB().perceivedLuminance();
                 break :auto if (lum > 0.5)
                     .prefer_light
@@ -1500,7 +1500,7 @@ pub const Application = extern struct {
         // Send a message through the core app mailbox rather than presenting the
         // surface directly so that it can validate that the surface pointer is
         // valid. We could get an invalid pointer if a desktop notification outlives
-        // a Ghostty instance and a new one starts up, or there are multiple Ghostty
+        // a Lumix instance and a new one starts up, or there are multiple Lumix
         // instances running.
         _ = self.core().mailbox.push(
             .{
@@ -1532,9 +1532,9 @@ pub const Application = extern struct {
             {
                 const c = @cImport({
                     // generated header files
-                    @cInclude("ghostty_resources.h");
+                    @cInclude("lumix_resources.h");
                 });
-                if (c.ghostty_get_resource()) |ptr| {
+                if (c.lumix_get_resource()) |ptr| {
                     gio.resourcesRegister(@ptrCast(@alignCast(ptr)));
                 } else {
                     // If we fail to load resources then things will
@@ -1611,7 +1611,7 @@ const Action = struct {
 
         // Set a default title if we don't already have one
         const t = switch (n.title.len) {
-            0 => "Ghostty",
+            0 => "Lumix",
             else => n.title,
         };
 
@@ -1619,7 +1619,7 @@ const Action = struct {
         defer notification.unref();
         notification.setBody(n.body);
 
-        const icon = gio.ThemedIcon.new("com.mitchellh.ghostty");
+        const icon = gio.ThemedIcon.new("com.mitchellh.lumix");
         defer icon.unref();
         notification.setIcon(icon.as(gio.Icon));
 
@@ -2239,7 +2239,7 @@ fn setGtkEnv(config: *const CoreConfig) error{NoSpaceLeft}!void {
     var gdk_debug: struct {
         /// output OpenGL debug information
         opengl: bool = false,
-        /// disable GLES, Ghostty can't use GLES
+        /// disable GLES, Lumix can't use GLES
         @"gl-disable-gles": bool = false,
         // GTK's new renderer can cause blurry font when using fractional scaling.
         @"gl-no-fractional": bool = false,
@@ -2292,7 +2292,7 @@ fn setGtkEnv(config: *const CoreConfig) error{NoSpaceLeft}!void {
             break :environment;
         }
 
-        // Versions prior to 4.14 are a bit of an unknown for Ghostty. It
+        // Versions prior to 4.14 are a bit of an unknown for Lumix. It
         // is an environment that isn't tested well and we don't have a
         // good understanding of what we may need to do.
         gdk_debug.@"vulkan-disable" = true;

@@ -24,5 +24,5 @@ clean:
 	rm -rf \
 		zig-out zig-cache \
 		macos/build \
-		macos/GhosttyKit.xcframework
+		macos/LumixKit.xcframework
 .PHONY: clean

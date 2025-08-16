@@ -22,7 +22,7 @@ pub fn init(
     const resource_path = comptime resource_path: {
         const gresource = @import("gresource.zig");
         // Check to make sure that our file is listed as a
-        // `blueprint_file` in `gresource.zig`. If it isn't Ghostty
+        // `blueprint_file` in `gresource.zig`. If it isn't Lumix
         // could crash at runtime when we try and load a nonexistent
         // GResource.
         for (gresource.blueprint_files) |file| {
@@ -41,7 +41,7 @@ pub fn init(
             );
             _ = @embedFile(blp_filename);
             break :resource_path std.fmt.comptimePrint(
-                "/com/mitchellh/ghostty/ui/{d}.{d}/{s}.ui",
+                "/com/mitchellh/lumix/ui/{d}.{d}/{s}.ui",
                 .{
                     file.major,
                     file.minor,

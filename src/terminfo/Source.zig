@@ -173,9 +173,9 @@ test "xtgettcap map" {
 
     const src: Source = .{
         .names = &.{
-            "ghostty",
-            "xterm-ghostty",
-            "Ghostty",
+            "lumix",
+            "xterm-lumix",
+            "Lumix",
         },
 
         .capabilities = &.{
@@ -214,9 +214,9 @@ test "xtgettcap map" {
 test "encode" {
     const src: Source = .{
         .names = &.{
-            "ghostty",
-            "xterm-ghostty",
-            "Ghostty",
+            "lumix",
+            "xterm-lumix",
+            "Lumix",
         },
 
         .capabilities = &.{
@@ -233,7 +233,7 @@ test "encode" {
     try src.encode(buf_stream.writer());
 
     const expected =
-        "ghostty|xterm-ghostty|Ghostty,\n" ++
+        "lumix|xterm-lumix|Lumix,\n" ++
         "\tam,\n" ++
         "\tccc@,\n" ++
         "\tcolors#256,\n" ++

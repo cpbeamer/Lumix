@@ -115,7 +115,7 @@ pub const Message = union(enum) {
             .@"gtk-ng",
             => @import("gobject").ext.defineBoxed(
                 ChildExited,
-                .{ .name = "GhosttyApprtChildExited" },
+                .{ .name = "LumixApprtChildExited" },
             ),
 
             .none => void,

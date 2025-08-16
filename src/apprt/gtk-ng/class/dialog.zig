@@ -8,7 +8,7 @@ const adw_version = @import("../adw_version.zig");
 const Common = @import("../class.zig").Common;
 const Config = @import("config.zig").Config;
 
-const log = std.log.scoped(.gtk_ghostty_dialog);
+const log = std.log.scoped(.gtk_lumix_dialog);
 
 /// Dialog is a simple abstraction over the `adw.AlertDialog` and
 /// `adw.MessageDialog` widgets, chosen at comptime based on the linked
@@ -26,7 +26,7 @@ pub const Dialog = extern struct {
         adw.MessageDialog;
 
     pub const getGObjectType = gobject.ext.defineClass(Self, .{
-        .name = "GhosttyDialog",
+        .name = "LumixDialog",
         .classInit = &Class.init,
         .parent_class = &Class.parent,
     });

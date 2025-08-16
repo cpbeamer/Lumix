@@ -1,10 +1,10 @@
 import Cocoa
 import SwiftUI
 import Combine
-import GhosttyKit
+import LumixKit
 
-/// A base class for windows that can contain Ghostty windows. This base class implements
-/// the bare minimum functionality that every terminal window in Ghostty should implement.
+/// A base class for windows that can contain Lumix windows. This base class implements
+/// the bare minimum functionality that every terminal window in Lumix should implement.
 ///
 /// Usage: Specify this as the base class of your window controller for the window that contains
 /// a terminal. The window controller must also be the window delegate OR the window delegate
@@ -34,15 +34,15 @@ class BaseTerminalController: NSWindowController,
                               FullscreenDelegate
 {
     /// The app instance that this terminal view will represent.
-    let ghostty: Ghostty.App
+    let lumix: Lumix.App
 
     /// The currently focused surface.
-    var focusedSurface: Ghostty.SurfaceView? = nil {
+    var focusedSurface: Lumix.SurfaceView? = nil {
         didSet { syncFocusToSurfaceTree() }
     }
 
     /// The tree of splits within this terminal window.
-    @Published var surfaceTree: SplitTree<Ghostty.SurfaceView> = .init() {
+    @Published var surfaceTree: SplitTree<Lumix.SurfaceView> = .init() {
         didSet { surfaceTreeDidChange(from: oldValue, to: surfaceTree) }
     }
 
@@ -69,7 +69,7 @@ class BaseTerminalController: NSWindowController,
     /// The previous frame information from the window
     private var savedFrame: SavedFrame? = nil
 
-    /// The configuration derived from the Ghostty config so we don't need to rely on references.
+    /// The configuration derived from the Lumix config so we don't need to rely on references.
     private var derivedConfig: DerivedConfig
 
     /// The cancellables related to our focused surface.
@@ -77,7 +77,7 @@ class BaseTerminalController: NSWindowController,
 
     /// The time that undo/redo operations that contain running ptys are valid for.
     var undoExpiration: Duration {
-        ghostty.config.undoTimeout
+        lumix.config.undoTimeout
     }
 
     /// The undo manager for this controller is the undo manager of the window,
@@ -105,25 +105,25 @@ class BaseTerminalController: NSWindowController,
         fatalError("init(coder:) is not supported for this view")
     }
 
-    init(_ ghostty: Ghostty.App,
-         baseConfig base: Ghostty.SurfaceConfiguration? = nil,
-         surfaceTree tree: SplitTree<Ghostty.SurfaceView>? = nil
+    init(_ lumix: Lumix.App,
+         baseConfig base: Lumix.SurfaceConfiguration? = nil,
+         surfaceTree tree: SplitTree<Lumix.SurfaceView>? = nil
     ) {
-        self.ghostty = ghostty
-        self.derivedConfig = DerivedConfig(ghostty.config)
+        self.lumix = lumix
+        self.derivedConfig = DerivedConfig(lumix.config)
 
         super.init(window: nil)
 
         // Initialize our initial surface.
-        guard let ghostty_app = ghostty.app else { preconditionFailure("app must be loaded") }
-        self.surfaceTree = tree ?? .init(view: Ghostty.SurfaceView(ghostty_app, baseConfig: base))
+        guard let lumix_app = lumix.app else { preconditionFailure("app must be loaded") }
+        self.surfaceTree = tree ?? .init(view: Lumix.SurfaceView(lumix_app, baseConfig: base))
 
         // Setup our notifications for behaviors
         let center = NotificationCenter.default
         center.addObserver(
             self,
             selector: #selector(onConfirmClipboardRequest),
-            name: Ghostty.Notification.confirmClipboard,
+            name: Lumix.Notification.confirmClipboard,
             object: nil)
         center.addObserver(
             self,
@@ -132,50 +132,50 @@ class BaseTerminalController: NSWindowController,
             object: nil)
         center.addObserver(
             self,
-            selector: #selector(ghosttyConfigDidChangeBase(_:)),
-            name: .ghosttyConfigDidChange,
+            selector: #selector(lumixConfigDidChangeBase(_:)),
+            name: .lumixConfigDidChange,
             object: nil)
         center.addObserver(
             self,
-            selector: #selector(ghosttyCommandPaletteDidToggle(_:)),
-            name: .ghosttyCommandPaletteDidToggle,
+            selector: #selector(lumixCommandPaletteDidToggle(_:)),
+            name: .lumixCommandPaletteDidToggle,
             object: nil)
         center.addObserver(
             self,
-            selector: #selector(ghosttyMaximizeDidToggle(_:)),
-            name: .ghosttyMaximizeDidToggle,
+            selector: #selector(lumixMaximizeDidToggle(_:)),
+            name: .lumixMaximizeDidToggle,
             object: nil)
 
         // Splits
         center.addObserver(
             self,
-            selector: #selector(ghosttyDidCloseSurface(_:)),
-            name: Ghostty.Notification.ghosttyCloseSurface,
+            selector: #selector(lumixDidCloseSurface(_:)),
+            name: Lumix.Notification.lumixCloseSurface,
             object: nil)
         center.addObserver(
             self,
-            selector: #selector(ghosttyDidNewSplit(_:)),
-            name: Ghostty.Notification.ghosttyNewSplit,
+            selector: #selector(lumixDidNewSplit(_:)),
+            name: Lumix.Notification.lumixNewSplit,
             object: nil)
         center.addObserver(
             self,
-            selector: #selector(ghosttyDidEqualizeSplits(_:)),
-            name: Ghostty.Notification.didEqualizeSplits,
+            selector: #selector(lumixDidEqualizeSplits(_:)),
+            name: Lumix.Notification.didEqualizeSplits,
             object: nil)
         center.addObserver(
             self,
-            selector: #selector(ghosttyDidFocusSplit(_:)),
-            name: Ghostty.Notification.ghosttyFocusSplit,
+            selector: #selector(lumixDidFocusSplit(_:)),
+            name: Lumix.Notification.lumixFocusSplit,
             object: nil)
         center.addObserver(
             self,
-            selector: #selector(ghosttyDidToggleSplitZoom(_:)),
-            name: Ghostty.Notification.didToggleSplitZoom,
+            selector: #selector(lumixDidToggleSplitZoom(_:)),
+            name: Lumix.Notification.didToggleSplitZoom,
             object: nil)
         center.addObserver(
             self,
-            selector: #selector(ghosttyDidResizeSplit(_:)),
-            name: Ghostty.Notification.didResizeSplit,
+            selector: #selector(lumixDidResizeSplit(_:)),
+            name: Lumix.Notification.didResizeSplit,
             object: nil)
 
         // Listen for local events that we need to know of outside of
@@ -198,19 +198,19 @@ class BaseTerminalController: NSWindowController,
     /// Create a new split.
     @discardableResult
     func newSplit(
-        at oldView: Ghostty.SurfaceView,
-        direction: SplitTree<Ghostty.SurfaceView>.NewDirection,
-        baseConfig config: Ghostty.SurfaceConfiguration? = nil
-    ) -> Ghostty.SurfaceView? {
+        at oldView: Lumix.SurfaceView,
+        direction: SplitTree<Lumix.SurfaceView>.NewDirection,
+        baseConfig config: Lumix.SurfaceConfiguration? = nil
+    ) -> Lumix.SurfaceView? {
         // We can only create new splits for surfaces in our tree.
         guard surfaceTree.root?.node(view: oldView) != nil else { return nil }
 
         // Create a new surface view
-        guard let ghostty_app = ghostty.app else { return nil }
-        let newView = Ghostty.SurfaceView(ghostty_app, baseConfig: config)
+        guard let lumix_app = lumix.app else { return nil }
+        let newView = Lumix.SurfaceView(lumix_app, baseConfig: config)
 
         // Do the split
-        let newTree: SplitTree<Ghostty.SurfaceView>
+        let newTree: SplitTree<Lumix.SurfaceView>
         do {
             newTree = try surfaceTree.insert(
                 view: newView,
@@ -220,7 +220,7 @@ class BaseTerminalController: NSWindowController,
             // If splitting fails for any reason (it should not), then we just log
             // and return. The new view we created will be deinitialized and its
             // no big deal.
-            Ghostty.logger.warning("failed to insert split: \(error)")
+            Lumix.logger.warning("failed to insert split: \(error)")
             return nil
         }
 
@@ -236,14 +236,14 @@ class BaseTerminalController: NSWindowController,
     /// Called when the surfaceTree variable changed.
     ///
     /// Subclasses should call super first.
-    func surfaceTreeDidChange(from: SplitTree<Ghostty.SurfaceView>, to: SplitTree<Ghostty.SurfaceView>) {
+    func surfaceTreeDidChange(from: SplitTree<Lumix.SurfaceView>, to: SplitTree<Lumix.SurfaceView>) {
         // If our surface tree becomes empty then we have no focused surface.
         if (to.isEmpty) {
             focusedSurface = nil
         }
     }
 
-    /// Update all surfaces with the focus state. This ensures that libghostty has an accurate view about
+    /// Update all surfaces with the focus state. This ensures that liblumix has an accurate view about
     /// what surface is focused. This must be called whenever a surface OR window changes focus.
     func syncFocusToSurfaceTree() {
         for surfaceView in surfaceTree {
@@ -302,7 +302,7 @@ class BaseTerminalController: NSWindowController,
 
     /// Close a surface from a view.
     func closeSurface(
-        _ view: Ghostty.SurfaceView,
+        _ view: Lumix.SurfaceView,
         withConfirmation: Bool = true
     ) {
         guard let node = surfaceTree.root?.node(view: view) else { return }
@@ -313,7 +313,7 @@ class BaseTerminalController: NSWindowController,
     ///
     /// This will also insert the proper undo stack information in.
     func closeSurface(
-        _ node: SplitTree<Ghostty.SurfaceView>.Node,
+        _ node: SplitTree<Lumix.SurfaceView>.Node,
         withConfirmation: Bool = true
     ) {
         // This node must be part of our tree
@@ -326,7 +326,7 @@ class BaseTerminalController: NSWindowController,
         }
 
         // Confirm close. We use an NSAlert instead of a SwiftUI confirmationDialog
-        // due to SwiftUI bugs (see Ghostty #560). To repeat from #560, the bug is that
+        // due to SwiftUI bugs (see Lumix #560). To repeat from #560, the bug is that
         // confirmationDialog allows the user to Cmd-W close the alert, but when doing
         // so SwiftUI does not update any of the bindings to note that window is no longer
         // being shown, and provides no callback to detect this.
@@ -344,7 +344,7 @@ class BaseTerminalController: NSWindowController,
 
     /// Find the next surface to focus when a node is being closed.
     /// Goes to previous split unless we're the leftmost leaf, then goes to next.
-    private func findNextFocusTargetAfterClosing(node: SplitTree<Ghostty.SurfaceView>.Node) -> Ghostty.SurfaceView? {
+    private func findNextFocusTargetAfterClosing(node: SplitTree<Lumix.SurfaceView>.Node) -> Lumix.SurfaceView? {
         guard let root = surfaceTree.root else { return nil }
         
         // If we're the leftmost, then we move to the next surface after closing.
@@ -361,9 +361,9 @@ class BaseTerminalController: NSWindowController,
     /// This also updates the undo manager to support restoring this node.
     ///
     /// This does no confirmation and assumes confirmation is already done.
-    private func removeSurfaceNode(_ node: SplitTree<Ghostty.SurfaceView>.Node) {
+    private func removeSurfaceNode(_ node: SplitTree<Lumix.SurfaceView>.Node) {
         // Move focus if the closed surface was focused and we have a next target
-        let nextFocus: Ghostty.SurfaceView? = if node.contains(
+        let nextFocus: Lumix.SurfaceView? = if node.contains(
             where: { $0 == focusedSurface }
         ) {
             findNextFocusTargetAfterClosing(node: node)
@@ -380,9 +380,9 @@ class BaseTerminalController: NSWindowController,
     }
 
     private func replaceSurfaceTree(
-        _ newTree: SplitTree<Ghostty.SurfaceView>,
-        moveFocusTo newView: Ghostty.SurfaceView? = nil,
-        moveFocusFrom oldView: Ghostty.SurfaceView? = nil,
+        _ newTree: SplitTree<Lumix.SurfaceView>,
+        moveFocusTo newView: Lumix.SurfaceView? = nil,
+        moveFocusFrom oldView: Lumix.SurfaceView? = nil,
         undoAction: String? = nil
     ) {
         // Setup our new split tree
@@ -390,7 +390,7 @@ class BaseTerminalController: NSWindowController,
         surfaceTree = newTree
         if let newView {
             DispatchQueue.main.async {
-                Ghostty.moveFocus(to: newView, from: oldView)
+                Lumix.moveFocus(to: newView, from: oldView)
             }
         }
 
@@ -406,7 +406,7 @@ class BaseTerminalController: NSWindowController,
                 target.surfaceTree = oldTree
                 if let oldView {
                     DispatchQueue.main.async {
-                        Ghostty.moveFocus(to: oldView, from: target.focusedSurface)
+                        Lumix.moveFocus(to: oldView, from: target.focusedSurface)
                     }
                 }
 
@@ -470,67 +470,67 @@ class BaseTerminalController: NSWindowController,
         window.setFrame(newFrame, display: true)
     }
 
-    @objc private func ghosttyConfigDidChangeBase(_ notification: Notification) {
+    @objc private func lumixConfigDidChangeBase(_ notification: Notification) {
         // We only care if the configuration is a global configuration, not a
         // surface-specific one.
         guard notification.object == nil else { return }
 
         // Get our managed configuration object out
         guard let config = notification.userInfo?[
-            Notification.Name.GhosttyConfigChangeKey
-        ] as? Ghostty.Config else { return }
+            Notification.Name.LumixConfigChangeKey
+        ] as? Lumix.Config else { return }
 
         // Update our derived config
         self.derivedConfig = DerivedConfig(config)
     }
 
-    @objc private func ghosttyCommandPaletteDidToggle(_ notification: Notification) {
-        guard let surfaceView = notification.object as? Ghostty.SurfaceView else { return }
+    @objc private func lumixCommandPaletteDidToggle(_ notification: Notification) {
+        guard let surfaceView = notification.object as? Lumix.SurfaceView else { return }
         guard surfaceTree.contains(surfaceView) else { return }
         toggleCommandPalette(nil)
     }
 
-    @objc private func ghosttyMaximizeDidToggle(_ notification: Notification) {
+    @objc private func lumixMaximizeDidToggle(_ notification: Notification) {
         guard let window else { return }
-        guard let surfaceView = notification.object as? Ghostty.SurfaceView else { return }
+        guard let surfaceView = notification.object as? Lumix.SurfaceView else { return }
         guard surfaceTree.contains(surfaceView) else { return }
         window.zoom(nil)
     }
 
-    @objc private func ghosttyDidCloseSurface(_ notification: Notification) {
-        guard let target = notification.object as? Ghostty.SurfaceView else { return }
+    @objc private func lumixDidCloseSurface(_ notification: Notification) {
+        guard let target = notification.object as? Lumix.SurfaceView else { return }
         guard let node = surfaceTree.root?.node(view: target) else { return }
         closeSurface(
             node,
             withConfirmation: (notification.userInfo?["process_alive"] as? Bool) ?? false)
     }
 
-    @objc private func ghosttyDidNewSplit(_ notification: Notification) {
+    @objc private func lumixDidNewSplit(_ notification: Notification) {
         // The target must be within our tree
-        guard let oldView = notification.object as? Ghostty.SurfaceView else { return }
+        guard let oldView = notification.object as? Lumix.SurfaceView else { return }
         guard surfaceTree.root?.node(view: oldView) != nil else { return }
 
         // Notification must contain our base config
-        let configAny = notification.userInfo?[Ghostty.Notification.NewSurfaceConfigKey]
-        let config = configAny as? Ghostty.SurfaceConfiguration
+        let configAny = notification.userInfo?[Lumix.Notification.NewSurfaceConfigKey]
+        let config = configAny as? Lumix.SurfaceConfiguration
 
         // Determine our desired direction
         guard let directionAny = notification.userInfo?["direction"] else { return }
-        guard let direction = directionAny as? ghostty_action_split_direction_e else { return }
-        let splitDirection: SplitTree<Ghostty.SurfaceView>.NewDirection
+        guard let direction = directionAny as? lumix_action_split_direction_e else { return }
+        let splitDirection: SplitTree<Lumix.SurfaceView>.NewDirection
         switch (direction) {
-        case GHOSTTY_SPLIT_DIRECTION_RIGHT: splitDirection = .right
-        case GHOSTTY_SPLIT_DIRECTION_LEFT: splitDirection = .left
-        case GHOSTTY_SPLIT_DIRECTION_DOWN: splitDirection = .down
-        case GHOSTTY_SPLIT_DIRECTION_UP: splitDirection = .up
+        case LUMIX_SPLIT_DIRECTION_RIGHT: splitDirection = .right
+        case LUMIX_SPLIT_DIRECTION_LEFT: splitDirection = .left
+        case LUMIX_SPLIT_DIRECTION_DOWN: splitDirection = .down
+        case LUMIX_SPLIT_DIRECTION_UP: splitDirection = .up
         default: return
         }
 
         newSplit(at: oldView, direction: splitDirection, baseConfig: config)
     }
 
-    @objc private func ghosttyDidEqualizeSplits(_ notification: Notification) {
-        guard let target = notification.object as? Ghostty.SurfaceView else { return }
+    @objc private func lumixDidEqualizeSplits(_ notification: Notification) {
+        guard let target = notification.object as? Lumix.SurfaceView else { return }
         
         // Check if target surface is in current controller's tree
         guard surfaceTree.contains(target) else { return }
@@ -539,17 +539,17 @@ class BaseTerminalController: NSWindowController,
         surfaceTree = surfaceTree.equalize()
     }
     
-    @objc private func ghosttyDidFocusSplit(_ notification: Notification) {
+    @objc private func lumixDidFocusSplit(_ notification: Notification) {
         // The target must be within our tree
-        guard let target = notification.object as? Ghostty.SurfaceView else { return }
+        guard let target = notification.object as? Lumix.SurfaceView else { return }
         guard surfaceTree.root?.node(view: target) != nil else { return }
 
         // Get the direction from the notification
-        guard let directionAny = notification.userInfo?[Ghostty.Notification.SplitDirectionKey] else { return }
-        guard let direction = directionAny as? Ghostty.SplitFocusDirection else { return }
+        guard let directionAny = notification.userInfo?[Lumix.Notification.SplitDirectionKey] else { return }
+        guard let direction = directionAny as? Lumix.SplitFocusDirection else { return }
         
-        // Convert Ghostty.SplitFocusDirection to our SplitTree.FocusDirection
-        let focusDirection: SplitTree<Ghostty.SurfaceView>.FocusDirection
+        // Convert Lumix.SplitFocusDirection to our SplitTree.FocusDirection
+        let focusDirection: SplitTree<Lumix.SurfaceView>.FocusDirection
         switch direction {
         case .previous: focusDirection = .previous
         case .next: focusDirection = .next
@@ -574,13 +574,13 @@ class BaseTerminalController: NSWindowController,
 
         // Move focus to the next surface
         DispatchQueue.main.async {
-            Ghostty.moveFocus(to: nextSurface, from: target)
+            Lumix.moveFocus(to: nextSurface, from: target)
         }
     }
     
-    @objc private func ghosttyDidToggleSplitZoom(_ notification: Notification) {
+    @objc private func lumixDidToggleSplitZoom(_ notification: Notification) {
         // The target must be within our tree
-        guard let target = notification.object as? Ghostty.SurfaceView else { return }
+        guard let target = notification.object as? Lumix.SurfaceView else { return }
         guard let targetNode = surfaceTree.root?.node(view: target) else { return }
 
         // Toggle the zoomed state
@@ -602,24 +602,24 @@ class BaseTerminalController: NSWindowController,
         // Ensure focus stays on the target surface. We lose focus when we do
         // this so we need to grab it again.
         DispatchQueue.main.async {
-            Ghostty.moveFocus(to: target)
+            Lumix.moveFocus(to: target)
         }
     }
     
-    @objc private func ghosttyDidResizeSplit(_ notification: Notification) {
+    @objc private func lumixDidResizeSplit(_ notification: Notification) {
         // The target must be within our tree
-        guard let target = notification.object as? Ghostty.SurfaceView else { return }
+        guard let target = notification.object as? Lumix.SurfaceView else { return }
         guard let targetNode = surfaceTree.root?.node(view: target) else { return }
         
         // Extract direction and amount from notification
-        guard let directionAny = notification.userInfo?[Ghostty.Notification.ResizeSplitDirectionKey] else { return }
-        guard let direction = directionAny as? Ghostty.SplitResizeDirection else { return }
+        guard let directionAny = notification.userInfo?[Lumix.Notification.ResizeSplitDirectionKey] else { return }
+        guard let direction = directionAny as? Lumix.SplitResizeDirection else { return }
         
-        guard let amountAny = notification.userInfo?[Ghostty.Notification.ResizeSplitAmountKey] else { return }
+        guard let amountAny = notification.userInfo?[Lumix.Notification.ResizeSplitAmountKey] else { return }
         guard let amount = amountAny as? UInt16 else { return }
         
-        // Convert Ghostty.SplitResizeDirection to SplitTree.Spatial.Direction
-        let spatialDirection: SplitTree<Ghostty.SurfaceView>.Spatial.Direction
+        // Convert Lumix.SplitResizeDirection to SplitTree.Spatial.Direction
+        let spatialDirection: SplitTree<Lumix.SurfaceView>.Spatial.Direction
         switch direction {
         case .up: spatialDirection = .up
         case .down: spatialDirection = .down
@@ -634,7 +634,7 @@ class BaseTerminalController: NSWindowController,
         do {
             surfaceTree = try surfaceTree.resize(node: targetNode, by: amount, in: spatialDirection, with: bounds)
         } catch {
-            Ghostty.logger.warning("failed to resize split: \(error)")
+            Lumix.logger.warning("failed to resize split: \(error)")
         }
     }
 
@@ -651,7 +651,7 @@ class BaseTerminalController: NSWindowController,
     }
 
     private func localEventFlagsChanged(_ event: NSEvent) -> NSEvent? {
-        var surfaces: [Ghostty.SurfaceView] = surfaceTree.map { $0 }
+        var surfaces: [Lumix.SurfaceView] = surfaceTree.map { $0 }
 
         // If we're the main window receiving key input, then we want to avoid
         // calling this on our focused surface because that'll trigger a double
@@ -669,7 +669,7 @@ class BaseTerminalController: NSWindowController,
 
     // MARK: TerminalViewDelegate
 
-    func focusedSurfaceDidChange(to: Ghostty.SurfaceView?) {
+    func focusedSurfaceDidChange(to: Lumix.SurfaceView?) {
         let lastFocusedSurface = focusedSurface
         focusedSurface = to
 
@@ -716,22 +716,22 @@ class BaseTerminalController: NSWindowController,
         self.window?.contentResizeIncrements = to
     }
 
-    func splitDidResize(node: SplitTree<Ghostty.SurfaceView>.Node, to newRatio: Double) {
+    func splitDidResize(node: SplitTree<Lumix.SurfaceView>.Node, to newRatio: Double) {
         let resizedNode = node.resize(to: newRatio)
         do {
             surfaceTree = try surfaceTree.replace(node: node, with: resizedNode)
         } catch {
-            Ghostty.logger.warning("failed to replace node during split resize: \(error)")
+            Lumix.logger.warning("failed to replace node during split resize: \(error)")
             return
         }
     }
 
-    func performAction(_ action: String, on surfaceView: Ghostty.SurfaceView) {
+    func performAction(_ action: String, on surfaceView: Lumix.SurfaceView) {
         guard let surface = surfaceView.surface else { return }
         let len = action.utf8CString.count
         if (len == 0) { return }
         _ = action.withCString { cString in
-            ghostty_surface_binding_action(surface, cString, UInt(len - 1))
+            lumix_surface_binding_action(surface, cString, UInt(len - 1))
         }
     }
 
@@ -789,7 +789,7 @@ class BaseTerminalController: NSWindowController,
     // MARK: Clipboard Confirmation
 
     @objc private func onConfirmClipboardRequest(notification: SwiftUI.Notification) {
-        guard let target = notification.object as? Ghostty.SurfaceView else { return }
+        guard let target = notification.object as? Lumix.SurfaceView else { return }
         guard target == self.focusedSurface else { return }
         guard let surface = target.surface else { return }
 
@@ -797,14 +797,14 @@ class BaseTerminalController: NSWindowController,
         guard let window = self.window else { return }
 
         // Check whether we use non-native fullscreen
-        guard let str = notification.userInfo?[Ghostty.Notification.ConfirmClipboardStrKey] as? String else { return }
-        guard let state = notification.userInfo?[Ghostty.Notification.ConfirmClipboardStateKey] as? UnsafeMutableRawPointer? else { return }
-        guard let request = notification.userInfo?[Ghostty.Notification.ConfirmClipboardRequestKey] as? Ghostty.ClipboardRequest else { return }
+        guard let str = notification.userInfo?[Lumix.Notification.ConfirmClipboardStrKey] as? String else { return }
+        guard let state = notification.userInfo?[Lumix.Notification.ConfirmClipboardStateKey] as? UnsafeMutableRawPointer? else { return }
+        guard let request = notification.userInfo?[Lumix.Notification.ConfirmClipboardRequestKey] as? Lumix.ClipboardRequest else { return }
 
         // If we already have a clipboard confirmation view up, we ignore this request.
         // This shouldn't be possible...
         guard self.clipboardConfirmation == nil else {
-            Ghostty.App.completeClipboardRequest(surface, data: "", state: state, confirmed: true)
+            Lumix.App.completeClipboardRequest(surface, data: "", state: state, confirmed: true)
             return
         }
 
@@ -819,7 +819,7 @@ class BaseTerminalController: NSWindowController,
         window.beginSheet(self.clipboardConfirmation!.window!)
     }
 
-    func clipboardConfirmationComplete(_ action: ClipboardConfirmationView.Action, _ request: Ghostty.ClipboardRequest) {
+    func clipboardConfirmationComplete(_ action: ClipboardConfirmationView.Action, _ request: Lumix.ClipboardRequest) {
         // End our clipboard confirmation no matter what
         guard let cc = self.clipboardConfirmation else { return }
         self.clipboardConfirmation = nil
@@ -845,7 +845,7 @@ class BaseTerminalController: NSWindowController,
                 str = cc.contents
             }
 
-            Ghostty.App.completeClipboardRequest(cc.surface, data: str, state: cc.state, confirmed: true)
+            Lumix.App.completeClipboardRequest(cc.surface, data: str, state: cc.state, confirmed: true)
         }
     }
 
@@ -933,7 +933,7 @@ class BaseTerminalController: NSWindowController,
         let visible = self.window?.occlusionState.contains(.visible) ?? false
         for view in surfaceTree {
             if let surface = view.surface {
-                ghostty_surface_set_occlusion(surface, visible)
+                lumix_surface_set_occlusion(surface, visible)
             }
         }
     }
@@ -955,7 +955,7 @@ class BaseTerminalController: NSWindowController,
 
     @IBAction func close(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.requestClose(surface: surface)
+        lumix.requestClose(surface: surface)
     }
 
     @IBAction func closeWindow(_ sender: Any) {
@@ -965,27 +965,27 @@ class BaseTerminalController: NSWindowController,
 
     @IBAction func splitRight(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.split(surface: surface, direction: GHOSTTY_SPLIT_DIRECTION_RIGHT)
+        lumix.split(surface: surface, direction: LUMIX_SPLIT_DIRECTION_RIGHT)
     }
 
     @IBAction func splitLeft(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.split(surface: surface, direction: GHOSTTY_SPLIT_DIRECTION_LEFT)
+        lumix.split(surface: surface, direction: LUMIX_SPLIT_DIRECTION_LEFT)
     }
 
     @IBAction func splitDown(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.split(surface: surface, direction: GHOSTTY_SPLIT_DIRECTION_DOWN)
+        lumix.split(surface: surface, direction: LUMIX_SPLIT_DIRECTION_DOWN)
     }
 
     @IBAction func splitUp(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.split(surface: surface, direction: GHOSTTY_SPLIT_DIRECTION_UP)
+        lumix.split(surface: surface, direction: LUMIX_SPLIT_DIRECTION_UP)
     }
 
     @IBAction func splitZoom(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.splitToggleZoom(surface: surface)
+        lumix.splitToggleZoom(surface: surface)
     }
 
 
@@ -1015,47 +1015,47 @@ class BaseTerminalController: NSWindowController,
 
     @IBAction func equalizeSplits(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.splitEqualize(surface: surface)
+        lumix.splitEqualize(surface: surface)
     }
 
     @IBAction func moveSplitDividerUp(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.splitResize(surface: surface, direction: .up, amount: 10)
+        lumix.splitResize(surface: surface, direction: .up, amount: 10)
     }
 
     @IBAction func moveSplitDividerDown(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.splitResize(surface: surface, direction: .down, amount: 10)
+        lumix.splitResize(surface: surface, direction: .down, amount: 10)
     }
 
     @IBAction func moveSplitDividerLeft(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.splitResize(surface: surface, direction: .left, amount: 10)
+        lumix.splitResize(surface: surface, direction: .left, amount: 10)
     }
 
     @IBAction func moveSplitDividerRight(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.splitResize(surface: surface, direction: .right, amount: 10)
+        lumix.splitResize(surface: surface, direction: .right, amount: 10)
     }
 
-    private func splitMoveFocus(direction: Ghostty.SplitFocusDirection) {
+    private func splitMoveFocus(direction: Lumix.SplitFocusDirection) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.splitMoveFocus(surface: surface, direction: direction)
+        lumix.splitMoveFocus(surface: surface, direction: direction)
     }
 
     @IBAction func increaseFontSize(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.changeFontSize(surface: surface, .increase(1))
+        lumix.changeFontSize(surface: surface, .increase(1))
     }
 
     @IBAction func decreaseFontSize(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.changeFontSize(surface: surface, .decrease(1))
+        lumix.changeFontSize(surface: surface, .decrease(1))
     }
 
     @IBAction func resetFontSize(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.changeFontSize(surface: surface, .reset)
+        lumix.changeFontSize(surface: surface, .reset)
     }
 
     @IBAction func toggleCommandPalette(_ sender: Any?) {
@@ -1064,12 +1064,12 @@ class BaseTerminalController: NSWindowController,
 
     @objc func resetTerminal(_ sender: Any) {
         guard let surface = focusedSurface?.surface else { return }
-        ghostty.resetTerminal(surface: surface)
+        lumix.resetTerminal(surface: surface)
     }
 
     private struct DerivedConfig {
         let title: String?
-        let macosTitlebarProxyIcon: Ghostty.MacOSTitlebarProxyIcon
+        let macosTitlebarProxyIcon: Lumix.MacOSTitlebarProxyIcon
         let windowStepResize: Bool
         let focusFollowsMouse: Bool
 
@@ -1080,7 +1080,7 @@ class BaseTerminalController: NSWindowController,
             self.focusFollowsMouse = false
         }
 
-        init(_ config: Ghostty.Config) {
+        init(_ config: Lumix.Config) {
             self.title = config.title
             self.macosTitlebarProxyIcon = config.macosTitlebarProxyIcon
             self.windowStepResize = config.windowStepResize

@@ -161,10 +161,10 @@ test "cache directory paths" {
         {
             const cache_path = try cache(alloc, .{
                 .home = mock_home,
-                .subdir = "ghostty",
+                .subdir = "lumix",
             });
             defer alloc.free(cache_path);
-            try testing.expectEqualStrings("/Users/test/.cache/ghostty", cache_path);
+            try testing.expectEqualStrings("/Users/test/.cache/lumix", cache_path);
         }
     }
 }

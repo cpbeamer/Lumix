@@ -150,7 +150,7 @@ pub const CursorStyle = enum {
     underline, // DECSCUSR 3, 4
 
     /// The cursor styles below aren't known by DESCUSR and are custom
-    /// implemented in Ghostty. They are reported as some standard style
+    /// implemented in Lumix. They are reported as some standard style
     /// if requested, though.
     /// Hollow block cursor. This is a block cursor with the center empty.
     /// Reported as DECSCUSR 1 or 2 (block).
@@ -5769,7 +5769,7 @@ test "Screen: resize (no reflow) less rows with scrollback" {
     }
 }
 
-// https://github.com/mitchellh/ghostty/issues/1030
+// https://github.com/mitchellh/lumix/issues/1030
 test "Screen: resize (no reflow) less rows with empty trailing" {
     const testing = std.testing;
     const alloc = testing.allocator;
@@ -5962,7 +5962,7 @@ test "Screen: resize more cols no reflow" {
     }
 }
 
-// https://github.com/mitchellh/ghostty/issues/272#issuecomment-1676038963
+// https://github.com/mitchellh/lumix/issues/272#issuecomment-1676038963
 test "Screen: resize more cols perfect split" {
     const testing = std.testing;
     const alloc = testing.allocator;
@@ -5980,7 +5980,7 @@ test "Screen: resize more cols perfect split" {
     }
 }
 
-// https://github.com/mitchellh/ghostty/issues/1159
+// https://github.com/mitchellh/lumix/issues/1159
 test "Screen: resize (no reflow) more cols with scrollback scrolled up" {
     const testing = std.testing;
     const alloc = testing.allocator;
@@ -6013,7 +6013,7 @@ test "Screen: resize (no reflow) more cols with scrollback scrolled up" {
     try testing.expectEqual(@as(size.CellCountInt, 2), s.cursor.y);
 }
 
-// https://github.com/mitchellh/ghostty/issues/1159
+// https://github.com/mitchellh/lumix/issues/1159
 test "Screen: resize (no reflow) less cols with scrollback scrolled up" {
     const testing = std.testing;
     const alloc = testing.allocator;
@@ -7505,7 +7505,7 @@ test "Screen: selectLine with scrollback" {
     }
 }
 
-// https://github.com/mitchellh/ghostty/issues/1329
+// https://github.com/mitchellh/lumix/issues/1329
 test "Screen: selectLine semantic prompt boundary" {
     const testing = std.testing;
     const alloc = testing.allocator;
@@ -8478,7 +8478,7 @@ test "Screen: selectionString wide char with header" {
     }
 }
 
-// https://github.com/mitchellh/ghostty/issues/289
+// https://github.com/mitchellh/lumix/issues/289
 test "Screen: selectionString empty with soft wrap" {
     const testing = std.testing;
     const alloc = testing.allocator;

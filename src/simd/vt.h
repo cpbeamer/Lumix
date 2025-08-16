@@ -1,30 +1,30 @@
-#if defined(GHOSTTY_SIMD_VT_H_) == defined(HWY_TARGET_TOGGLE)
-#ifdef GHOSTTY_SIMD_VT_H_
-#undef GHOSTTY_SIMD_VT_H_
+#if defined(LUMIX_SIMD_VT_H_) == defined(HWY_TARGET_TOGGLE)
+#ifdef LUMIX_SIMD_VT_H_
+#undef LUMIX_SIMD_VT_H_
 #else
-#define GHOSTTY_SIMD_VT_H_
+#define LUMIX_SIMD_VT_H_
 #endif
 
 #include <hwy/highway.h>
 
 HWY_BEFORE_NAMESPACE();
-namespace ghostty {
+namespace lumix {
 namespace HWY_NAMESPACE {
 
 namespace hn = hwy::HWY_NAMESPACE;
 
 }  // namespace HWY_NAMESPACE
-}  // namespace ghostty
+}  // namespace lumix
 HWY_AFTER_NAMESPACE();
 
 #if HWY_ONCE
 
-namespace ghostty {
+namespace lumix {
 
 typedef void (*PrintFunc)(const char32_t* chars, size_t count);
 
-}  // namespace ghostty
+}  // namespace lumix
 
 #endif  // HWY_ONCE
 
-#endif  // GHOSTTY_SIMD_VT_H_
+#endif  // LUMIX_SIMD_VT_H_

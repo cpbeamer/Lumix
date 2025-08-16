@@ -174,7 +174,7 @@ const Command = extern struct {
     cmd_c: inputpkg.Command.C,
 
     pub const getGObjectType = gobject.ext.defineClass(Command, .{
-        .name = "GhosttyCommand",
+        .name = "LumixCommand",
         .classInit = Class.init,
     });
 

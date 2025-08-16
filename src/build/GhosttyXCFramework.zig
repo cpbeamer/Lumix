@@ -1,9 +1,9 @@
-const GhosttyXCFramework = @This();
+const LumixXCFramework = @This();
 
 const std = @import("std");
 const Config = @import("Config.zig");
 const SharedDeps = @import("SharedDeps.zig");
-const GhosttyLib = @import("GhosttyLib.zig");
+const LumixLib = @import("LumixLib.zig");
 const XCFrameworkStep = @import("XCFrameworkStep.zig");
 
 xcframework: *XCFrameworkStep,
@@ -15,18 +15,18 @@ pub fn init(
     b: *std.Build,
     deps: *const SharedDeps,
     target: Target,
-) !GhosttyXCFramework {
+) !LumixXCFramework {
     // Universal macOS build
-    const macos_universal = try GhosttyLib.initMacOSUniversal(b, deps);
+    const macos_universal = try LumixLib.initMacOSUniversal(b, deps);
 
     // Native macOS build
-    const macos_native = try GhosttyLib.initStatic(b, &try deps.retarget(
+    const macos_native = try LumixLib.initStatic(b, &try deps.retarget(
         b,
         Config.genericMacOSTarget(b, null),
     ));
 
     // iOS
-    const ios = try GhosttyLib.initStatic(b, &try deps.retarget(
+    const ios = try LumixLib.initStatic(b, &try deps.retarget(
         b,
         b.resolveTargetQuery(.{
             .cpu_arch = .aarch64,
@@ -37,7 +37,7 @@ pub fn init(
     ));
 
     // iOS Simulator
-    const ios_sim = try GhosttyLib.initStatic(b, &try deps.retarget(
+    const ios_sim = try LumixLib.initStatic(b, &try deps.retarget(
         b,
         b.resolveTargetQuery(.{
             .cpu_arch = .aarch64,
@@ -54,11 +54,11 @@ pub fn init(
         }),
     ));
 
-    // The xcframework wraps our ghostty library so that we can link
+    // The xcframework wraps our lumix library so that we can link
     // it to the final app built with Swift.
     const xcframework = XCFrameworkStep.create(b, .{
-        .name = "GhosttyKit",
-        .out_path = "macos/GhosttyKit.xcframework",
+        .name = "LumixKit",
+        .out_path = "macos/LumixKit.xcframework",
         .libraries = switch (target) {
             .universal => &.{
                 .{
@@ -92,13 +92,13 @@ pub fn init(
     };
 }
 
-pub fn install(self: *const GhosttyXCFramework) void {
+pub fn install(self: *const LumixXCFramework) void {
     const b = self.xcframework.step.owner;
     self.addStepDependencies(b.getInstallStep());
 }
 
 pub fn addStepDependencies(
-    self: *const GhosttyXCFramework,
+    self: *const LumixXCFramework,
     other_step: *std.Build.Step,
 ) void {
     other_step.dependOn(self.xcframework.step);

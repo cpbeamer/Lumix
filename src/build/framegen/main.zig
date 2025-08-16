@@ -1,7 +1,7 @@
 const std = @import("std");
 const fs = std.fs;
 
-/// Generates a compressed file of all the ghostty frames
+/// Generates a compressed file of all the lumix frames
 pub fn main() !void {
     var gpa = std.heap.GeneralPurposeAllocator(.{}){};
 

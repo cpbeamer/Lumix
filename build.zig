@@ -25,19 +25,19 @@ pub fn build(b: *std.Build) !void {
         "Update translation files",
     );
 
-    // Ghostty resources like terminfo, shell integration, themes, etc.
-    const resources = try buildpkg.GhosttyResources.init(b, &config);
-    const i18n = if (config.i18n) try buildpkg.GhosttyI18n.init(b, &config) else null;
+    // Lumix resources like terminfo, shell integration, themes, etc.
+    const resources = try buildpkg.LumixResources.init(b, &config);
+    const i18n = if (config.i18n) try buildpkg.LumixI18n.init(b, &config) else null;
 
-    // Ghostty dependencies used by many artifacts.
+    // Lumix dependencies used by many artifacts.
     const deps = try buildpkg.SharedDeps.init(b, &config);
     if (config.emit_helpgen) deps.help_strings.install();
 
-    // Ghostty executable, the actual runnable Ghostty program.
-    const exe = try buildpkg.GhosttyExe.init(b, &config, &deps);
+    // Lumix executable, the actual runnable Lumix program.
+    const exe = try buildpkg.LumixExe.init(b, &config, &deps);
 
-    // Ghostty docs
-    const docs = try buildpkg.GhosttyDocs.init(b, &deps);
+    // Lumix docs
+    const docs = try buildpkg.LumixDocs.init(b, &deps);
     if (config.emit_docs) {
         docs.install();
     } else if (config.target.result.os.tag.isDarwin()) {
@@ -47,16 +47,16 @@ pub fn build(b: *std.Build) !void {
         docs.installDummy(b.getInstallStep());
     }
 
-    // Ghostty webdata
-    const webdata = try buildpkg.GhosttyWebdata.init(b, &deps);
+    // Lumix webdata
+    const webdata = try buildpkg.LumixWebdata.init(b, &deps);
     if (config.emit_webdata) webdata.install();
 
-    // Ghostty bench tools
-    const bench = try buildpkg.GhosttyBench.init(b, &deps);
+    // Lumix bench tools
+    const bench = try buildpkg.LumixBench.init(b, &deps);
     if (config.emit_bench) bench.install();
 
-    // Ghostty dist tarball
-    const dist = try buildpkg.GhosttyDist.init(b, &config);
+    // Lumix dist tarball
+    const dist = try buildpkg.LumixDist.init(b, &config);
     {
         const step = b.step("dist", "Build the dist tarball");
         step.dependOn(dist.install_step);
@@ -65,43 +65,43 @@ pub fn build(b: *std.Build) !void {
         check_step.dependOn(dist.install_step);
     }
 
-    // libghostty
-    const libghostty_shared = try buildpkg.GhosttyLib.initShared(
+    // liblumix
+    const liblumix_shared = try buildpkg.LumixLib.initShared(
         b,
         &deps,
     );
-    const libghostty_static = try buildpkg.GhosttyLib.initStatic(
+    const liblumix_static = try buildpkg.LumixLib.initStatic(
         b,
         &deps,
     );
 
-    // Runtime "none" is libghostty, anything else is an executable.
+    // Runtime "none" is liblumix, anything else is an executable.
     if (config.app_runtime != .none) {
         exe.install();
         resources.install();
         if (i18n) |v| v.install();
     } else {
-        // Libghostty
+        // Liblumix
         //
-        // Note: libghostty is not stable for general purpose use. It is used
-        // heavily by Ghostty on macOS but it isn't built to be reusable yet.
+        // Note: liblumix is not stable for general purpose use. It is used
+        // heavily by Lumix on macOS but it isn't built to be reusable yet.
         // As such, these build steps are lacking. For example, the Darwin
         // build only produces an xcframework.
 
         // We shouldn't have this guard but we don't currently
         // build on macOS this way ironically so we need to fix that.
         if (!config.target.result.os.tag.isDarwin()) {
-            libghostty_shared.installHeader(); // Only need one header
-            libghostty_shared.install("libghostty.so");
-            libghostty_static.install("libghostty.a");
+            liblumix_shared.installHeader(); // Only need one header
+            liblumix_shared.install("liblumix.so");
+            liblumix_static.install("liblumix.a");
         }
     }
 
     // macOS only artifacts. These will error if they're initialized for
     // other targets.
     if (config.target.result.os.tag.isDarwin()) {
-        // Ghostty xcframework
-        const xcframework = try buildpkg.GhosttyXCFramework.init(
+        // Lumix xcframework
+        const xcframework = try buildpkg.LumixXCFramework.init(
             b,
             &deps,
             config.xcframework_target,
@@ -115,8 +115,8 @@ pub fn build(b: *std.Build) !void {
             if (i18n) |v| v.install();
         }
 
-        // Ghostty macOS app
-        const macos_app = try buildpkg.GhosttyXcodebuild.init(
+        // Lumix macOS app
+        const macos_app = try buildpkg.LumixXcodebuild.init(
             b,
             &config,
             .{
@@ -138,12 +138,12 @@ pub fn build(b: *std.Build) !void {
             if (b.args) |args| run_cmd.addArgs(args);
 
             // Set the proper resources dir so things like shell integration
-            // work correctly. If we're running `zig build run` in Ghostty,
+            // work correctly. If we're running `zig build run` in Lumix,
             // this also ensures it overwrites the release one with our debug
             // build.
             run_cmd.setEnvironmentVariable(
-                "GHOSTTY_RESOURCES_DIR",
-                b.getInstallPath(.prefix, "share/ghostty"),
+                "LUMIX_RESOURCES_DIR",
+                b.getInstallPath(.prefix, "share/lumix"),
             );
 
             run_step.dependOn(&run_cmd.step);
@@ -155,12 +155,12 @@ pub fn build(b: *std.Build) !void {
         // On macOS we can run the macOS app. For "run" we always force
         // a native-only build so that we can run as quickly as possible.
         if (config.target.result.os.tag.isDarwin()) {
-            const xcframework_native = try buildpkg.GhosttyXCFramework.init(
+            const xcframework_native = try buildpkg.LumixXCFramework.init(
                 b,
                 &deps,
                 .native,
             );
-            const macos_app_native_only = try buildpkg.GhosttyXcodebuild.init(
+            const macos_app_native_only = try buildpkg.LumixXcodebuild.init(
                 b,
                 &config,
                 .{
@@ -184,7 +184,7 @@ pub fn build(b: *std.Build) !void {
     // Tests
     {
         const test_exe = b.addTest(.{
-            .name = "ghostty-test",
+            .name = "lumix-test",
             .filters = if (test_filter) |v| &.{v} else &.{},
             .root_module = b.createModule(.{
                 .root_source_file = b.path("src/main.zig"),

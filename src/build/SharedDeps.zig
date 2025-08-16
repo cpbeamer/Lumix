@@ -5,8 +5,8 @@ const Config = @import("Config.zig");
 const HelpStrings = @import("HelpStrings.zig");
 const MetallibStep = @import("MetallibStep.zig");
 const UnicodeTables = @import("UnicodeTables.zig");
-const GhosttyFrameData = @import("GhosttyFrameData.zig");
-const DistResource = @import("GhosttyDist.zig").Resource;
+const LumixFrameData = @import("LumixFrameData.zig");
+const DistResource = @import("LumixDist.zig").Resource;
 
 config: *const Config,
 
@@ -14,7 +14,7 @@ options: *std.Build.Step.Options,
 help_strings: HelpStrings,
 metallib: ?*MetallibStep,
 unicode_tables: UnicodeTables,
-framedata: GhosttyFrameData,
+framedata: LumixFrameData,
 
 /// Used to keep track of a list of file sources.
 pub const LazyPathList = std.ArrayList(std.Build.LazyPath);
@@ -71,7 +71,7 @@ fn initTarget(
 ) !void {
     // Update our metallib
     self.metallib = .create(b, .{
-        .name = "Ghostty",
+        .name = "Lumix",
         .target = target,
         .sources = &.{b.path("src/renderer/shaders/shaders.metal")},
     });
@@ -178,7 +178,7 @@ pub fn add(
         }
     }
 
-    // Libpng - Ghostty doesn't actually use this directly, its only used
+    // Libpng - Lumix doesn't actually use this directly, its only used
     // through dependencies, so we only need to add it to our static
     // libs list if we're not using system integration. The dependencies
     // will handle linking it.
@@ -379,7 +379,7 @@ pub fn add(
 
         const metallib = self.metallib.?;
         metallib.output.addStepDependencies(&step.step);
-        step.root_module.addAnonymousImport("ghostty_metallib", .{
+        step.root_module.addAnonymousImport("lumix_metallib", .{
             .root_source_file = metallib.output,
         });
     }
@@ -754,11 +754,11 @@ pub fn gtkNgDistResources(
     const generate_c = b.addSystemCommand(&.{
         "glib-compile-resources",
         "--c-name",
-        "ghostty",
+        "lumix",
         "--generate-source",
         "--target",
     });
-    const resources_c = generate_c.addOutputFileArg("ghostty_resources.c");
+    const resources_c = generate_c.addOutputFileArg("lumix_resources.c");
     generate_c.addFileArg(gresource_xml);
     for (gresource.file_inputs) |path| {
         generate_c.addFileInput(b.path(path));
@@ -767,11 +767,11 @@ pub fn gtkNgDistResources(
     const generate_h = b.addSystemCommand(&.{
         "glib-compile-resources",
         "--c-name",
-        "ghostty",
+        "lumix",
         "--generate-header",
         "--target",
     });
-    const resources_h = generate_h.addOutputFileArg("ghostty_resources.h");
+    const resources_h = generate_h.addOutputFileArg("lumix_resources.h");
     generate_h.addFileArg(gresource_xml);
     for (gresource.file_inputs) |path| {
         generate_h.addFileInput(b.path(path));
@@ -779,11 +779,11 @@ pub fn gtkNgDistResources(
 
     return .{
         .resources_c = .{
-            .dist = "src/apprt/gtk-ng/ghostty_resources.c",
+            .dist = "src/apprt/gtk-ng/lumix_resources.c",
             .generated = resources_c,
         },
         .resources_h = .{
-            .dist = "src/apprt/gtk-ng/ghostty_resources.h",
+            .dist = "src/apprt/gtk-ng/lumix_resources.h",
             .generated = resources_h,
         },
     };
@@ -982,11 +982,11 @@ pub fn gtkDistResources(
     const generate_c = b.addSystemCommand(&.{
         "glib-compile-resources",
         "--c-name",
-        "ghostty",
+        "lumix",
         "--generate-source",
         "--target",
     });
-    const resources_c = generate_c.addOutputFileArg("ghostty_resources.c");
+    const resources_c = generate_c.addOutputFileArg("lumix_resources.c");
     generate_c.addFileArg(gresource_xml);
     for (gresource.dependencies) |file| {
         generate_c.addFileInput(b.path(file));
@@ -995,11 +995,11 @@ pub fn gtkDistResources(
     const generate_h = b.addSystemCommand(&.{
         "glib-compile-resources",
         "--c-name",
-        "ghostty",
+        "lumix",
         "--generate-header",
         "--target",
     });
-    const resources_h = generate_h.addOutputFileArg("ghostty_resources.h");
+    const resources_h = generate_h.addOutputFileArg("lumix_resources.h");
     generate_h.addFileArg(gresource_xml);
     for (gresource.dependencies) |file| {
         generate_h.addFileInput(b.path(file));
@@ -1007,11 +1007,11 @@ pub fn gtkDistResources(
 
     return .{
         .resources_c = .{
-            .dist = "src/apprt/gtk/ghostty_resources.c",
+            .dist = "src/apprt/gtk/lumix_resources.c",
             .generated = resources_c,
         },
         .resources_h = .{
-            .dist = "src/apprt/gtk/ghostty_resources.h",
+            .dist = "src/apprt/gtk/lumix_resources.h",
             .generated = resources_h,
         },
     };

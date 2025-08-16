@@ -13,7 +13,7 @@ const Key = @import("key.zig").Key;
 const log = std.log.scoped(.config);
 
 /// Create a new configuration filled with the initial default values.
-export fn ghostty_config_new() ?*Config {
+export fn lumix_config_new() ?*Config {
     const result = state.alloc.create(Config) catch |err| {
         log.err("error allocating config err={}", .{err});
         return null;
@@ -28,7 +28,7 @@ export fn ghostty_config_new() ?*Config {
     return result;
 }
 
-export fn ghostty_config_free(ptr: ?*Config) void {
+export fn lumix_config_free(ptr: ?*Config) void {
     if (ptr) |v| {
         v.deinit();
         state.alloc.destroy(v);
@@ -36,7 +36,7 @@ export fn ghostty_config_free(ptr: ?*Config) void {
 }
 
 /// Deep clone the configuration.
-export fn ghostty_config_clone(self: *Config) ?*Config {
+export fn lumix_config_clone(self: *Config) ?*Config {
     const result = state.alloc.create(Config) catch |err| {
         log.err("error allocating config err={}", .{err});
         return null;
@@ -52,7 +52,7 @@ export fn ghostty_config_clone(self: *Config) ?*Config {
 }
 
 /// Load the configuration from the CLI args.
-export fn ghostty_config_load_cli_args(self: *Config) void {
+export fn lumix_config_load_cli_args(self: *Config) void {
     self.loadCliArgs(state.alloc) catch |err| {
         log.err("error loading config err={}", .{err});
     };
@@ -61,7 +61,7 @@ export fn ghostty_config_load_cli_args(self: *Config) void {
 /// Load the configuration from the default file locations. This
 /// is usually done first. The default file locations are locations
 /// such as the home directory.
-export fn ghostty_config_load_default_files(self: *Config) void {
+export fn lumix_config_load_default_files(self: *Config) void {
     self.loadDefaultFiles(state.alloc) catch |err| {
         log.err("error loading config err={}", .{err});
     };
@@ -70,19 +70,19 @@ export fn ghostty_config_load_default_files(self: *Config) void {
 /// Load the configuration from the user-specified configuration
 /// file locations in the previously loaded configuration. This will
 /// recursively continue to load up to a built-in limit.
-export fn ghostty_config_load_recursive_files(self: *Config) void {
+export fn lumix_config_load_recursive_files(self: *Config) void {
     self.loadRecursiveFiles(state.alloc) catch |err| {
         log.err("error loading config err={}", .{err});
     };
 }
 
-export fn ghostty_config_finalize(self: *Config) void {
+export fn lumix_config_finalize(self: *Config) void {
     self.finalize() catch |err| {
         log.err("error finalizing config err={}", .{err});
     };
 }
 
-export fn ghostty_config_get(
+export fn lumix_config_get(
     self: *Config,
     ptr: *anyopaque,
     key_str: [*]const u8,
@@ -93,7 +93,7 @@ export fn ghostty_config_get(
     return c_get.get(self, key, ptr);
 }
 
-export fn ghostty_config_trigger(
+export fn lumix_config_trigger(
     self: *Config,
     str: [*]const u8,
     len: usize,
@@ -113,18 +113,18 @@ fn config_trigger_(
     return trigger.cval();
 }
 
-export fn ghostty_config_diagnostics_count(self: *Config) u32 {
+export fn lumix_config_diagnostics_count(self: *Config) u32 {
     return @intCast(self._diagnostics.items().len);
 }
 
-export fn ghostty_config_get_diagnostic(self: *Config, idx: u32) Diagnostic {
+export fn lumix_config_get_diagnostic(self: *Config, idx: u32) Diagnostic {
     const items = self._diagnostics.items();
     if (idx >= items.len) return .{};
     const message = self._diagnostics.precompute.messages.items[idx];
     return .{ .message = message.ptr };
 }
 
-export fn ghostty_config_open_path() c.String {
+export fn lumix_config_open_path() c.String {
     const path = edit.openPath(state.alloc) catch |err| {
         log.err("error opening config in editor err={}", .{err});
         return .empty;
@@ -133,7 +133,7 @@ export fn ghostty_config_open_path() c.String {
     return .fromSlice(path);
 }
 
-/// Sync with ghostty_diagnostic_s
+/// Sync with lumix_diagnostic_s
 const Diagnostic = extern struct {
     message: [*:0]const u8 = "",
 };

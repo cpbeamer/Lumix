@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 jobs:
   update-iterm2-schemes:
-    if: github.repository == 'ghostty-org/ghostty'
-    runs-on: namespace-profile-ghostty-sm
+    if: github.repository == 'lumix-org/lumix'
+    runs-on: namespace-profile-lumix-sm
     permissions:
       # Needed for create-pull-request action
       contents: write
@@ -34,7 +34,7 @@ jobs:
           nix_path: nixpkgs=channel:nixos-unstable
       - uses: cachix/cachix-action@0fc020193b5a1fa3ac4575aa3a7d3aa6a35435ad # v16
         with:
-          name: ghostty
+          name: lumix
           authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
 
       - name: Run zig fetch
@@ -57,7 +57,7 @@ jobs:
       # Verify the build still works. We choose an arbitrary build type
       # as a canary instead of testing all build types.
       - name: Test Build
-        run: nix build .#ghostty
+        run: nix build .#lumix
 
       - name: Create pull request
         uses: peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e # v7.0.8

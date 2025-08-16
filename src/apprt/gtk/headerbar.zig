@@ -21,7 +21,7 @@ pub fn init(self: *HeaderBar, window: *Window) void {
         .headerbar = adw.HeaderBar.new(),
         .window = window,
         .title = adw.WindowTitle.new(
-            window.window.as(gtk.Window).getTitle() orelse "Ghostty",
+            window.window.as(gtk.Window).getTitle() orelse "Lumix",
             "",
         ),
     };

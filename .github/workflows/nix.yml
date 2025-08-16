@@ -3,7 +3,7 @@ name: Nix
 jobs:
   required:
     name: "Required Checks: Nix"
-    runs-on: namespace-profile-ghostty-sm
+    runs-on: namespace-profile-lumix-sm
     needs:
       - check-zig-cache-hash
     steps:
@@ -27,8 +27,8 @@ jobs:
           exit 1
 
   check-zig-cache-hash:
-    if: github.repository == 'ghostty-org/ghostty'
-    runs-on: namespace-profile-ghostty-sm
+    if: github.repository == 'lumix-org/lumix'
+    runs-on: namespace-profile-lumix-sm
     env:
       ZIG_LOCAL_CACHE_DIR: /zig/local-cache
       ZIG_GLOBAL_CACHE_DIR: /zig/global-cache
@@ -47,7 +47,7 @@ jobs:
           nix_path: nixpkgs=channel:nixos-unstable
       - uses: cachix/cachix-action@0fc020193b5a1fa3ac4575aa3a7d3aa6a35435ad # v16
         with:
-          name: ghostty
+          name: lumix
           authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
           useDaemon: false # sometimes fails on short jobs
       - name: Check Zig cache

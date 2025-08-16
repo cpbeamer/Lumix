@@ -203,7 +203,7 @@ pub fn setupFeatures(
     }
 
     if (buffer.len > 0) {
-        try env.put("GHOSTTY_SHELL_FEATURES", buffer.slice());
+        try env.put("LUMIX_SHELL_FEATURES", buffer.slice());
     }
 }
 
@@ -220,7 +220,7 @@ test "setup features" {
         defer env.deinit();
 
         try setupFeatures(&env, .{ .cursor = true, .sudo = true, .title = true, .@"ssh-env" = true, .@"ssh-terminfo" = true });
-        try testing.expectEqualStrings("cursor,ssh-env,ssh-terminfo,sudo,title", env.get("GHOSTTY_SHELL_FEATURES").?);
+        try testing.expectEqualStrings("cursor,ssh-env,ssh-terminfo,sudo,title", env.get("LUMIX_SHELL_FEATURES").?);
     }
 
     // Test: all features disabled
@@ -229,7 +229,7 @@ test "setup features" {
         defer env.deinit();
 
         try setupFeatures(&env, .{ .cursor = false, .sudo = false, .title = false, .@"ssh-env" = false, .@"ssh-terminfo" = false });
-        try testing.expect(env.get("GHOSTTY_SHELL_FEATURES") == null);
+        try testing.expect(env.get("LUMIX_SHELL_FEATURES") == null);
     }
 
     // Test: mixed features
@@ -238,7 +238,7 @@ test "setup features" {
         defer env.deinit();
 
         try setupFeatures(&env, .{ .cursor = false, .sudo = true, .title = false, .@"ssh-env" = true, .@"ssh-terminfo" = false });
-        try testing.expectEqualStrings("ssh-env,sudo", env.get("GHOSTTY_SHELL_FEATURES").?);
+        try testing.expectEqualStrings("ssh-env,sudo", env.get("LUMIX_SHELL_FEATURES").?);
     }
 }
 
@@ -319,9 +319,9 @@ fn setupBash(
             try args.append(try alloc.dupeZ(u8, arg));
         }
     }
-    try env.put("GHOSTTY_BASH_INJECT", inject.slice());
+    try env.put("LUMIX_BASH_INJECT", inject.slice());
     if (rcfile) |v| {
-        try env.put("GHOSTTY_BASH_RCFILE", v);
+        try env.put("LUMIX_BASH_RCFILE", v);
     }
 
     // In POSIX mode, HISTFILE defaults to ~/.sh_history, so unless we're
@@ -336,20 +336,20 @@ fn setupBash(
                 .{home},
             );
             try env.put("HISTFILE", histfile);
-            try env.put("GHOSTTY_BASH_UNEXPORT_HISTFILE", "1");
+            try env.put("LUMIX_BASH_UNEXPORT_HISTFILE", "1");
         }
     }
 
     // Preserve an existing ENV value. We're about to overwrite it.
     if (env.get("ENV")) |v| {
-        try env.put("GHOSTTY_BASH_ENV", v);
+        try env.put("LUMIX_BASH_ENV", v);
     }
 
     // Set our new ENV to point to our integration script.
     var path_buf: [std.fs.max_path_bytes]u8 = undefined;
     const integ_dir = try std.fmt.bufPrint(
         &path_buf,
-        "{s}/shell-integration/bash/ghostty.bash",
+        "{s}/shell-integration/bash/lumix.bash",
         .{resource_dir},
     );
     try env.put("ENV", integ_dir);
@@ -376,8 +376,8 @@ test "bash" {
     if (comptime builtin.target.os.tag.isDarwin()) {
         try testing.expectEqualStrings("--login", command.?.direct[2]);
     }
-    try testing.expectEqualStrings("./shell-integration/bash/ghostty.bash", env.get("ENV").?);
-    try testing.expectEqualStrings("1", env.get("GHOSTTY_BASH_INJECT").?);
+    try testing.expectEqualStrings("./shell-integration/bash/lumix.bash", env.get("ENV").?);
+    try testing.expectEqualStrings("1", env.get("LUMIX_BASH_INJECT").?);
 }
 
 test "bash: unsupported options" {
@@ -399,9 +399,9 @@ test "bash: unsupported options" {
         defer env.deinit();
 
         try testing.expect(try setupBash(alloc, .{ .shell = cmdline }, ".", &env) == null);
-        try testing.expect(env.get("GHOSTTY_BASH_INJECT") == null);
-        try testing.expect(env.get("GHOSTTY_BASH_RCFILE") == null);
-        try testing.expect(env.get("GHOSTTY_BASH_UNEXPORT_HISTFILE") == null);
+        try testing.expect(env.get("LUMIX_BASH_INJECT") == null);
+        try testing.expect(env.get("LUMIX_BASH_RCFILE") == null);
+        try testing.expect(env.get("LUMIX_BASH_UNEXPORT_HISTFILE") == null);
     }
 }
 
@@ -424,7 +424,7 @@ test "bash: inject flags" {
         if (comptime builtin.target.os.tag.isDarwin()) {
             try testing.expectEqualStrings("--login", command.?.direct[2]);
         }
-        try testing.expectEqualStrings("1 --norc", env.get("GHOSTTY_BASH_INJECT").?);
+        try testing.expectEqualStrings("1 --norc", env.get("LUMIX_BASH_INJECT").?);
     }
 
     // bash --noprofile
@@ -440,7 +440,7 @@ test "bash: inject flags" {
         if (comptime builtin.target.os.tag.isDarwin()) {
             try testing.expectEqualStrings("--login", command.?.direct[2]);
         }
-        try testing.expectEqualStrings("1 --noprofile", env.get("GHOSTTY_BASH_INJECT").?);
+        try testing.expectEqualStrings("1 --noprofile", env.get("LUMIX_BASH_INJECT").?);
     }
 }
 
@@ -462,7 +462,7 @@ test "bash: rcfile" {
         if (comptime builtin.target.os.tag.isDarwin()) {
             try testing.expectEqualStrings("--login", command.?.direct[2]);
         }
-        try testing.expectEqualStrings("profile.sh", env.get("GHOSTTY_BASH_RCFILE").?);
+        try testing.expectEqualStrings("profile.sh", env.get("LUMIX_BASH_RCFILE").?);
     }
 
     // bash --init-file
@@ -474,7 +474,7 @@ test "bash: rcfile" {
         if (comptime builtin.target.os.tag.isDarwin()) {
             try testing.expectEqualStrings("--login", command.?.direct[2]);
         }
-        try testing.expectEqualStrings("profile.sh", env.get("GHOSTTY_BASH_RCFILE").?);
+        try testing.expectEqualStrings("profile.sh", env.get("LUMIX_BASH_RCFILE").?);
     }
 }
 
@@ -491,7 +491,7 @@ test "bash: HISTFILE" {
 
         _ = try setupBash(alloc, .{ .shell = "bash" }, ".", &env);
         try testing.expect(std.mem.endsWith(u8, env.get("HISTFILE").?, ".bash_history"));
-        try testing.expectEqualStrings("1", env.get("GHOSTTY_BASH_UNEXPORT_HISTFILE").?);
+        try testing.expectEqualStrings("1", env.get("LUMIX_BASH_UNEXPORT_HISTFILE").?);
     }
 
     // HISTFILE set
@@ -503,7 +503,7 @@ test "bash: HISTFILE" {
 
         _ = try setupBash(alloc, .{ .shell = "bash" }, ".", &env);
         try testing.expectEqualStrings("my_history", env.get("HISTFILE").?);
-        try testing.expect(env.get("GHOSTTY_BASH_UNEXPORT_HISTFILE") == null);
+        try testing.expect(env.get("LUMIX_BASH_UNEXPORT_HISTFILE") == null);
     }
 }
 
@@ -519,8 +519,8 @@ test "bash: ENV" {
     try env.put("ENV", "env.sh");
 
     _ = try setupBash(alloc, .{ .shell = "bash" }, ".", &env);
-    try testing.expectEqualStrings("./shell-integration/bash/ghostty.bash", env.get("ENV").?);
-    try testing.expectEqualStrings("env.sh", env.get("GHOSTTY_BASH_ENV").?);
+    try testing.expectEqualStrings("./shell-integration/bash/lumix.bash", env.get("ENV").?);
+    try testing.expectEqualStrings("env.sh", env.get("LUMIX_BASH_ENV").?);
 }
 
 test "bash: additional arguments" {
@@ -571,7 +571,7 @@ test "bash: additional arguments" {
 /// their modules from paths in `XDG_DATA_DIRS` env variable.
 ///
 /// The shell-integration path is prepended to `XDG_DATA_DIRS`.
-/// It is also saved in the `GHOSTTY_SHELL_INTEGRATION_XDG_DIR` variable
+/// It is also saved in the `LUMIX_SHELL_INTEGRATION_XDG_DIR` variable
 /// so that the shell can refer to it and safely remove this directory
 /// from `XDG_DATA_DIRS` when integration is complete.
 fn setupXdgDataDirs(
@@ -591,7 +591,7 @@ fn setupXdgDataDirs(
     // Set an env var so we can remove this from XDG_DATA_DIRS later.
     // This happens in the shell integration config itself. We do this
     // so that our modifications don't interfere with other commands.
-    try env.put("GHOSTTY_SHELL_INTEGRATION_XDG_DIR", integ_dir);
+    try env.put("LUMIX_SHELL_INTEGRATION_XDG_DIR", integ_dir);
 
     // We attempt to avoid allocating by using the stack up to 4K.
     // Max stack size is considerably larger on mac
@@ -628,7 +628,7 @@ test "xdg: empty XDG_DATA_DIRS" {
 
     try setupXdgDataDirs(alloc, ".", &env);
 
-    try testing.expectEqualStrings("./shell-integration", env.get("GHOSTTY_SHELL_INTEGRATION_XDG_DIR").?);
+    try testing.expectEqualStrings("./shell-integration", env.get("LUMIX_SHELL_INTEGRATION_XDG_DIR").?);
     try testing.expectEqualStrings("./shell-integration:/usr/local/share:/usr/share", env.get("XDG_DATA_DIRS").?);
 }
 
@@ -645,7 +645,7 @@ test "xdg: existing XDG_DATA_DIRS" {
     try env.put("XDG_DATA_DIRS", "/opt/share");
     try setupXdgDataDirs(alloc, ".", &env);
 
-    try testing.expectEqualStrings("./shell-integration", env.get("GHOSTTY_SHELL_INTEGRATION_XDG_DIR").?);
+    try testing.expectEqualStrings("./shell-integration", env.get("LUMIX_SHELL_INTEGRATION_XDG_DIR").?);
     try testing.expectEqualStrings("./shell-integration:/opt/share", env.get("XDG_DATA_DIRS").?);
 }
 
@@ -658,7 +658,7 @@ fn setupZsh(
 ) !void {
     // Preserve the old zdotdir value so we can recover it.
     if (env.get("ZDOTDIR")) |old| {
-        try env.put("GHOSTTY_ZSH_ZDOTDIR", old);
+        try env.put("LUMIX_ZSH_ZDOTDIR", old);
     }
 
     // Set our new ZDOTDIR

@@ -1,14 +1,14 @@
-# Ghostty Development Process
+# Lumix Development Process
 
-This document describes the development process for Ghostty. It is intended for
+This document describes the development process for Lumix. It is intended for
 anyone considering opening an **issue** or **pull request**. If in doubt,
-please open a [discussion](https://github.com/ghostty-org/ghostty/discussions);
+please open a [discussion](https://github.com/lumix-org/lumix/discussions);
 we can always convert that to an issue later.
 
 > [!NOTE]
 >
 > I'm sorry for the wall of text. I'm not trying to be difficult and I do
-> appreciate your contributions. Ghostty is a personal project for me that
+> appreciate your contributions. Lumix is a personal project for me that
 > I maintain in my free time. If you're expecting me to dedicate my personal
 > time to fixing bugs, maintaining features, and reviewing code, I do kindly
 > ask you spend a few minutes reading this document. Thank you. ❤️
@@ -21,10 +21,10 @@ All issues are actionable. Pick one and start working on it. Thank you.
 If you need help or guidance, comment on the issue. Issues that are extra
 friendly to new contributors are tagged with "contributor friendly".
 
-**I'd like to translate Ghostty to my language!**
+**I'd like to translate Lumix to my language!**
 
 We have written a [Translator's Guide](po/README_TRANSLATORS.md) for
-everyone interested in contributing translations to Ghostty.
+everyone interested in contributing translations to Lumix.
 Translations usually do not need to go through the process of issue triage
 and you can submit pull requests directly, although please make sure that
 our [Style Guide](po/README_TRANSLATORS.md#style-guide) is followed before
@@ -54,12 +54,12 @@ submission.
 
 ### Issues are Actionable
 
-The Ghostty [issue tracker](https://github.com/ghostty-org/ghostty/issues)
+The Lumix [issue tracker](https://github.com/lumix-org/lumix/issues)
 is for _actionable items_.
 
-Unlike some other projects, Ghostty **does not use the issue tracker for
+Unlike some other projects, Lumix **does not use the issue tracker for
 discussion or feature requests**. Instead, we use GitHub
-[discussions](https://github.com/ghostty-org/ghostty/discussions) for that.
+[discussions](https://github.com/lumix-org/lumix/discussions) for that.
 Once a discussion reaches a point where a well-understood, actionable
 item is identified, it is moved to the issue tracker. **This pattern
 makes it easier for maintainers or contributors to find issues to work on
@@ -92,7 +92,7 @@ pull request will be accepted with a high degree of certainty.
 > [!NOTE]
 >
 > **The remainder of this file is dedicated to developers actively
-> working on Ghostty.** If you're a user reporting an issue, you can
+> working on Lumix.** If you're a user reporting an issue, you can
 > ignore the rest of this document.
 
 ## Including and Updating Translations
@@ -137,7 +137,7 @@ properly:
 
 Set your keyboard layout to "Spanish" (or another layout that uses dead keys).
 
-1. Launch Ghostty
+1. Launch Lumix
 2. Press `'`
 3. Press `a`
 4. Verify that `á` is displayed
@@ -148,7 +148,7 @@ the text should be correct when it is sent to the pty.
 
 We should also test canceling dead key input:
 
-1. Launch Ghostty
+1. Launch Lumix
 2. Press `'`
 3. Press escape
 4. Press `a`
@@ -159,7 +159,7 @@ We should also test canceling dead key input:
 Configure fcitx or ibus with a keyboard layout like Japanese or Mozc. The
 exact layout doesn't matter.
 
-1. Launch Ghostty
+1. Launch Lumix
 2. Press `Ctrl+Shift` to switch to "Hiragana"
 3. On a US physical layout, type: `konn`, you should see `こん` in preedit.
 4. Press `Enter`
@@ -168,7 +168,7 @@ exact layout doesn't matter.
 We should also test switching input methods while preedit is active, which
 should commit the text:
 
-1. Launch Ghostty
+1. Launch Lumix
 2. Press `Ctrl+Shift` to switch to "Hiragana"
 3. On a US physical layout, type: `konn`, you should see `こん` in preedit.
 4. Press `Ctrl+Shift` to switch to another layout (any)
@@ -177,7 +177,7 @@ should commit the text:
 ## Nix Virtual Machines
 
 Several Nix virtual machine definitions are provided by the project for testing
-and developing Ghostty against multiple different Linux desktop environments.
+and developing Lumix against multiple different Linux desktop environments.
 
 Running these requires a working Nix installation, either Nix on your
 favorite Linux distribution, NixOS, or macOS with nix-darwin installed. Further
@@ -191,13 +191,13 @@ software can be installed by using standard Nix mechanisms like `nix run nixpkgs
 
 ### Linux
 
-1. Check out the Ghostty source and change to the directory.
+1. Check out the Lumix source and change to the directory.
 2. Run `nix run .#<vmtype>`. `<vmtype>` can be any of the VMs defined in the
    `nix/vm` directory (without the `.nix` suffix) excluding any file prefixed
    with `common` or `create`.
 3. The VM will build and then launch. Depending on the speed of your system, this
    can take a while, but eventually you should get a new VM window.
-4. The Ghostty source directory should be mounted to `/tmp/shared` in the VM. Depending
+4. The Lumix source directory should be mounted to `/tmp/shared` in the VM. Depending
    on what UID and GID of the user that you launched the VM as, `/tmp/shared` _may_ be
    writable by the VM user, so be careful!
 
@@ -212,7 +212,7 @@ software can be installed by using standard Nix mechanisms like `nix run nixpkgs
 
 ### Custom VMs
 
-To easily create a custom VM without modifying the Ghostty source, create a new
+To easily create a custom VM without modifying the Lumix source, create a new
 directory, then create a file called `flake.nix` with the following text in the
 new directory.
 
@@ -220,17 +220,17 @@ new directory.
 {
   inputs = {
     nixpkgs.url = "nixpkgs/nixpkgs-unstable";
-    ghostty.url = "github:ghostty-org/ghostty";
+    lumix.url = "github:lumix-org/lumix";
   };
   outputs = {
     nixpkgs,
-    ghostty,
+    lumix,
     ...
   }: {
-   nixosConfigurations.custom-vm = ghostty.create-gnome-vm {
+   nixosConfigurations.custom-vm = lumix.create-gnome-vm {
      nixpkgs = nixpkgs;
      system = "x86_64-linux";
-     overlay = ghostty.overlays.releasefast;
+     overlay = lumix.overlays.releasefast;
      # module = ./configuration.nix # also works
      module = {pkgs, ...}: {
        environment.systemPackages = [
@@ -248,7 +248,7 @@ The custom VM can then be run with a command like this:
 nix run .#nixosConfigurations.custom-vm.config.system.build.vm
 ```
 
-A file named `ghostty.qcow2` will be created that is used to persist any changes
+A file named `lumix.qcow2` will be created that is used to persist any changes
 made in the VM. To "reset" the VM to default delete the file and it will be
 recreated the next time you run the VM.
 
@@ -260,7 +260,7 @@ We welcome the contribution of new VM definitions, as long as they meet the foll
 
 1. They should be different enough from existing VM definitions that they represent a distinct
    user (and developer) experience.
-2. There's a significant Ghostty user population that uses a similar environment.
+2. There's a significant Lumix user population that uses a similar environment.
 3. The VMs can be built using only packages from the current stable NixOS release.
 
 #### VM Definition Criteria
@@ -269,4 +269,4 @@ We welcome the contribution of new VM definitions, as long as they meet the foll
    Additional software can be added at runtime with a command like `nix run nixpkgs#<package name>`.
 2. VMs should not expose any services to the network, or run any remote access
    software like SSH daemons, VNC or RDP.
-3. VMs should auto-login using the "ghostty" user.
+3. VMs should auto-login using the "lumix" user.

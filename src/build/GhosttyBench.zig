@@ -1,5 +1,5 @@
-//! GhosttyBench generates all the Ghostty benchmark helper binaries.
-const GhosttyBench = @This();
+//! LumixBench generates all the Lumix benchmark helper binaries.
+const LumixBench = @This();
 
 const std = @import("std");
 const Config = @import("Config.zig");
@@ -10,14 +10,14 @@ steps: []*std.Build.Step.Compile,
 pub fn init(
     b: *std.Build,
     deps: *const SharedDeps,
-) !GhosttyBench {
+) !LumixBench {
     var steps = std.ArrayList(*std.Build.Step.Compile).init(b.allocator);
     errdefer steps.deinit();
 
     // Our synthetic data generator
     {
         const exe = b.addExecutable(.{
-            .name = "ghostty-gen",
+            .name = "lumix-gen",
             .root_module = b.createModule(.{
                 .root_source_file = b.path("src/main_gen.zig"),
                 .target = deps.config.target,
@@ -34,7 +34,7 @@ pub fn init(
     // Our benchmarking application.
     {
         const exe = b.addExecutable(.{
-            .name = "ghostty-bench",
+            .name = "lumix-bench",
             .root_module = b.createModule(.{
                 .root_source_file = b.path("src/main_bench.zig"),
                 .target = deps.config.target,
@@ -50,7 +50,7 @@ pub fn init(
     return .{ .steps = steps.items };
 }
 
-pub fn install(self: *const GhosttyBench) void {
+pub fn install(self: *const LumixBench) void {
     const b = self.steps[0].step.owner;
     for (self.steps) |step| b.installArtifact(step);
 }

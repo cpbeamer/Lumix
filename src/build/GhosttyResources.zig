@@ -1,4 +1,4 @@
-const GhosttyResources = @This();
+const LumixResources = @This();
 
 const std = @import("std");
 const builtin = @import("builtin");
@@ -12,7 +12,7 @@ const RunStep = std.Build.Step.Run;
 
 steps: []*std.Build.Step,
 
-pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
+pub fn init(b: *std.Build, cfg: *const Config) !LumixResources {
     var steps = std.ArrayList(*std.Build.Step).init(b.allocator);
     errdefer steps.deinit();
 
@@ -27,19 +27,19 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
         // Encode our terminfo
         var str = std.ArrayList(u8).init(b.allocator);
         defer str.deinit();
-        try terminfo.ghostty.encode(str.writer());
+        try terminfo.lumix.encode(str.writer());
 
         // Write it
         var wf = b.addWriteFiles();
-        const source = wf.add("ghostty.terminfo", str.items);
+        const source = wf.add("lumix.terminfo", str.items);
 
         if (cfg.emit_terminfo) {
             const source_install = b.addInstallFile(
                 source,
                 if (os_tag == .freebsd)
-                    "share/site-terminfo/ghostty.terminfo"
+                    "share/site-terminfo/lumix.terminfo"
                 else
-                    "share/terminfo/ghostty.terminfo",
+                    "share/terminfo/lumix.terminfo",
             );
 
             try steps.append(&source_install.step);
@@ -61,9 +61,9 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
             const cap_install = b.addInstallFile(
                 out_source,
                 if (os_tag == .freebsd)
-                    "share/site-terminfo/ghostty.termcap"
+                    "share/site-terminfo/lumix.termcap"
                 else
-                    "share/terminfo/ghostty.termcap",
+                    "share/terminfo/lumix.termcap",
             );
 
             try steps.append(&cap_install.step);
@@ -111,7 +111,7 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
         const install_step = b.addInstallDirectory(.{
             .source_dir = b.path("src/shell-integration"),
             .install_dir = .{ .custom = "share" },
-            .install_subdir = b.pathJoin(&.{ "ghostty", "shell-integration" }),
+            .install_subdir = b.pathJoin(&.{ "lumix", "shell-integration" }),
             .exclude_extensions = &.{".md"},
         });
         try steps.append(&install_step.step);
@@ -120,9 +120,9 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
     // Themes
     if (b.lazyDependency("iterm2_themes", .{})) |upstream| {
         const install_step = b.addInstallDirectory(.{
-            .source_dir = upstream.path("ghostty"),
+            .source_dir = upstream.path("lumix"),
             .install_dir = .{ .custom = "share" },
-            .install_subdir = b.pathJoin(&.{ "ghostty", "themes" }),
+            .install_subdir = b.pathJoin(&.{ "lumix", "themes" }),
             .exclude_extensions = &.{".md"},
         });
         try steps.append(&install_step.step);
@@ -131,7 +131,7 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
     // Fish shell completions
     {
         const wf = b.addWriteFiles();
-        _ = wf.add("ghostty.fish", buildpkg.fish_completions);
+        _ = wf.add("lumix.fish", buildpkg.fish_completions);
 
         const install_step = b.addInstallDirectory(.{
             .source_dir = wf.getDirectory(),
@@ -144,7 +144,7 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
     // zsh shell completions
     {
         const wf = b.addWriteFiles();
-        _ = wf.add("_ghostty", buildpkg.zsh_completions);
+        _ = wf.add("_lumix", buildpkg.zsh_completions);
 
         const install_step = b.addInstallDirectory(.{
             .source_dir = wf.getDirectory(),
@@ -157,7 +157,7 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
     // bash shell completions
     {
         const wf = b.addWriteFiles();
-        _ = wf.add("ghostty.bash", buildpkg.bash_completions);
+        _ = wf.add("lumix.bash", buildpkg.bash_completions);
 
         const install_step = b.addInstallDirectory(.{
             .source_dir = wf.getDirectory(),
@@ -170,10 +170,10 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
     // Vim plugin
     {
         const wf = b.addWriteFiles();
-        _ = wf.add("syntax/ghostty.vim", config_vim.syntax);
-        _ = wf.add("ftdetect/ghostty.vim", config_vim.ftdetect);
-        _ = wf.add("ftplugin/ghostty.vim", config_vim.ftplugin);
-        _ = wf.add("compiler/ghostty.vim", config_vim.compiler);
+        _ = wf.add("syntax/lumix.vim", config_vim.syntax);
+        _ = wf.add("ftdetect/lumix.vim", config_vim.ftdetect);
+        _ = wf.add("ftplugin/lumix.vim", config_vim.ftplugin);
+        _ = wf.add("compiler/lumix.vim", config_vim.compiler);
 
         const install_step = b.addInstallDirectory(.{
             .source_dir = wf.getDirectory(),
@@ -189,10 +189,10 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
     // configure it to do that however. Fedora, does not as a counterexample.
     {
         const wf = b.addWriteFiles();
-        _ = wf.add("syntax/ghostty.vim", config_vim.syntax);
-        _ = wf.add("ftdetect/ghostty.vim", config_vim.ftdetect);
-        _ = wf.add("ftplugin/ghostty.vim", config_vim.ftplugin);
-        _ = wf.add("compiler/ghostty.vim", config_vim.compiler);
+        _ = wf.add("syntax/lumix.vim", config_vim.syntax);
+        _ = wf.add("ftdetect/lumix.vim", config_vim.ftdetect);
+        _ = wf.add("ftplugin/lumix.vim", config_vim.ftplugin);
+        _ = wf.add("compiler/lumix.vim", config_vim.compiler);
 
         const install_step = b.addInstallDirectory(.{
             .source_dir = wf.getDirectory(),
@@ -204,13 +204,13 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
 
     // Sublime syntax highlighting for bat cli tool
     // NOTE: The current implementation requires symlinking the generated
-    // 'ghostty.sublime-syntax' file from zig-out to the '~.config/bat/syntaxes'
+    // 'lumix.sublime-syntax' file from zig-out to the '~.config/bat/syntaxes'
     // directory. The syntax then needs to be mapped to the correct language in
     // the config file within the '~.config/bat' directory
-    // (ex: --map-syntax "/Users/user/.config/ghostty/config:Ghostty Config").
+    // (ex: --map-syntax "/Users/user/.config/lumix/config:Lumix Config").
     {
         const wf = b.addWriteFiles();
-        _ = wf.add("ghostty.sublime-syntax", config_sublime_syntax.syntax);
+        _ = wf.add("lumix.sublime-syntax", config_sublime_syntax.syntax);
 
         const install_step = b.addInstallDirectory(.{
             .source_dir = wf.getDirectory(),
@@ -230,7 +230,7 @@ pub fn init(b: *std.Build, cfg: *const Config) !GhosttyResources {
     return .{ .steps = steps.items };
 }
 
-/// Add the resource files needed to make Ghostty a proper
+/// Add the resource files needed to make Lumix a proper
 /// Linux desktop application (for various desktop environments).
 fn addLinuxAppResources(
     b: *std.Build,
@@ -242,14 +242,14 @@ fn addLinuxAppResources(
     // Background:
     // https://developer.gnome.org/documentation/guidelines/maintainer/integrating.html
 
-    const name = b.fmt("Ghostty{s}", .{
+    const name = b.fmt("Lumix{s}", .{
         switch (cfg.optimize) {
             .Debug, .ReleaseSafe => " (Debug)",
             .ReleaseFast, .ReleaseSmall => "",
         },
     });
 
-    const app_id = b.fmt("com.mitchellh.ghostty{s}", .{
+    const app_id = b.fmt("com.mitchellh.lumix{s}", .{
         switch (cfg.optimize) {
             .Debug, .ReleaseSafe => "-debug",
             .ReleaseFast, .ReleaseSmall => "",
@@ -257,7 +257,7 @@ fn addLinuxAppResources(
     });
 
     const exe_abs_path = b.fmt(
-        "{s}/bin/ghostty",
+        "{s}/bin/lumix",
         .{b.install_prefix},
     );
 
@@ -314,7 +314,7 @@ fn addLinuxAppResources(
         // AppStream metainfo so that application has rich metadata
         // within app stores
         try ts.append(.{
-            b.path("dist/linux/com.mitchellh.ghostty.metainfo.xml.in"),
+            b.path("dist/linux/com.mitchellh.lumix.metainfo.xml.in"),
             b.fmt("share/metainfo/{s}.metainfo.xml", .{app_id}),
         });
 
@@ -328,7 +328,7 @@ fn addLinuxAppResources(
         }, .{
             .NAME = name,
             .APPID = app_id,
-            .GHOSTTY = exe_abs_path,
+            .LUMIX = exe_abs_path,
         });
 
         // Template output has a single header line we want to remove.
@@ -346,72 +346,72 @@ fn addLinuxAppResources(
 
     // Right click menu action for Plasma desktop
     try steps.append(&b.addInstallFile(
-        b.path("dist/linux/ghostty_dolphin.desktop"),
-        "share/kio/servicemenus/com.mitchellh.ghostty.desktop",
+        b.path("dist/linux/lumix_dolphin.desktop"),
+        "share/kio/servicemenus/com.mitchellh.lumix.desktop",
     ).step);
 
     // Right click menu action for Nautilus. Note that this _must_ be named
-    // `ghostty.py`. Using the full app id causes problems (see #5468).
+    // `lumix.py`. Using the full app id causes problems (see #5468).
     try steps.append(&b.addInstallFile(
-        b.path("dist/linux/ghostty_nautilus.py"),
-        "share/nautilus-python/extensions/ghostty.py",
+        b.path("dist/linux/lumix_nautilus.py"),
+        "share/nautilus-python/extensions/lumix.py",
     ).step);
 
     // Various icons that our application can use, including the icon
     // that will be used for the desktop.
     try steps.append(&b.addInstallFile(
         b.path("images/gnome/16.png"),
-        "share/icons/hicolor/16x16/apps/com.mitchellh.ghostty.png",
+        "share/icons/hicolor/16x16/apps/com.mitchellh.lumix.png",
     ).step);
     try steps.append(&b.addInstallFile(
         b.path("images/gnome/32.png"),
-        "share/icons/hicolor/32x32/apps/com.mitchellh.ghostty.png",
+        "share/icons/hicolor/32x32/apps/com.mitchellh.lumix.png",
     ).step);
     try steps.append(&b.addInstallFile(
         b.path("images/gnome/128.png"),
-        "share/icons/hicolor/128x128/apps/com.mitchellh.ghostty.png",
+        "share/icons/hicolor/128x128/apps/com.mitchellh.lumix.png",
     ).step);
     try steps.append(&b.addInstallFile(
         b.path("images/gnome/256.png"),
-        "share/icons/hicolor/256x256/apps/com.mitchellh.ghostty.png",
+        "share/icons/hicolor/256x256/apps/com.mitchellh.lumix.png",
     ).step);
     try steps.append(&b.addInstallFile(
         b.path("images/gnome/512.png"),
-        "share/icons/hicolor/512x512/apps/com.mitchellh.ghostty.png",
+        "share/icons/hicolor/512x512/apps/com.mitchellh.lumix.png",
     ).step);
     // Flatpaks only support icons up to 512x512.
     if (!cfg.flatpak) {
         try steps.append(&b.addInstallFile(
             b.path("images/gnome/1024.png"),
-            "share/icons/hicolor/1024x1024/apps/com.mitchellh.ghostty.png",
+            "share/icons/hicolor/1024x1024/apps/com.mitchellh.lumix.png",
         ).step);
     }
 
     try steps.append(&b.addInstallFile(
         b.path("images/gnome/32.png"),
-        "share/icons/hicolor/16x16@2/apps/com.mitchellh.ghostty.png",
+        "share/icons/hicolor/16x16@2/apps/com.mitchellh.lumix.png",
     ).step);
     try steps.append(&b.addInstallFile(
         b.path("images/gnome/64.png"),
-        "share/icons/hicolor/32x32@2/apps/com.mitchellh.ghostty.png",
+        "share/icons/hicolor/32x32@2/apps/com.mitchellh.lumix.png",
     ).step);
     try steps.append(&b.addInstallFile(
         b.path("images/gnome/256.png"),
-        "share/icons/hicolor/128x128@2/apps/com.mitchellh.ghostty.png",
+        "share/icons/hicolor/128x128@2/apps/com.mitchellh.lumix.png",
     ).step);
     try steps.append(&b.addInstallFile(
         b.path("images/gnome/512.png"),
-        "share/icons/hicolor/256x256@2/apps/com.mitchellh.ghostty.png",
+        "share/icons/hicolor/256x256@2/apps/com.mitchellh.lumix.png",
     ).step);
 }
 
-pub fn install(self: *const GhosttyResources) void {
+pub fn install(self: *const LumixResources) void {
     const b = self.steps[0].owner;
     self.addStepDependencies(b.getInstallStep());
 }
 
 pub fn addStepDependencies(
-    self: *const GhosttyResources,
+    self: *const LumixResources,
     other_step: *std.Build.Step,
 ) void {
     for (self.steps) |step| other_step.dependOn(step);

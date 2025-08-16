@@ -1,13 +1,13 @@
-const Ghostty = @This();
+const Lumix = @This();
 
 const std = @import("std");
 const builtin = @import("builtin");
 const RunStep = std.Build.Step.Run;
 const Config = @import("Config.zig");
-const Docs = @import("GhosttyDocs.zig");
-const I18n = @import("GhosttyI18n.zig");
-const Resources = @import("GhosttyResources.zig");
-const XCFramework = @import("GhosttyXCFramework.zig");
+const Docs = @import("LumixDocs.zig");
+const I18n = @import("LumixI18n.zig");
+const Resources = @import("LumixResources.zig");
+const XCFramework = @import("LumixXCFramework.zig");
 
 build: *std.Build.Step.Run,
 open: *std.Build.Step.Run,
@@ -25,7 +25,7 @@ pub fn init(
     b: *std.Build,
     config: *const Config,
     deps: Deps,
-) !Ghostty {
+) !Lumix {
     const xc_config = switch (config.optimize) {
         .Debug => "Debug",
         .ReleaseSafe,
@@ -49,9 +49,9 @@ pub fn init(
     };
 
     const env = try std.process.getEnvMap(b.allocator);
-    const app_path = b.fmt("macos/build/{s}/Ghostty.app", .{xc_config});
+    const app_path = b.fmt("macos/build/{s}/Lumix.app", .{xc_config});
 
-    // Our step to build the Ghostty macOS app.
+    // Our step to build the Lumix macOS app.
     const build = build: {
         // External environment variables can mess up xcodebuild, so
         // we create a new empty environment.
@@ -66,7 +66,7 @@ pub fn init(
         step.addArgs(&.{
             "xcodebuild",
             "-target",
-            "Ghostty",
+            "Lumix",
             "-configuration",
             xc_config,
         });
@@ -103,7 +103,7 @@ pub fn init(
             "xcodebuild",
             "test",
             "-scheme",
-            "Ghostty",
+            "Lumix",
         });
         if (xc_arch) |arch| step.addArgs(&.{ "-arch", arch });
 
@@ -122,7 +122,7 @@ pub fn init(
         break :xctest step;
     };
 
-    // Our step to open the resulting Ghostty app.
+    // Our step to open the resulting Lumix app.
     const open = open: {
         const disable_save_state = RunStep.create(b, "disable save state");
         disable_save_state.has_side_effects = true;
@@ -137,11 +137,11 @@ pub fn init(
         disable_save_state.expectExitCode(0);
         disable_save_state.step.dependOn(&build.step);
 
-        const open = RunStep.create(b, "run Ghostty app");
+        const open = RunStep.create(b, "run Lumix app");
         open.has_side_effects = true;
         open.cwd = b.path("");
         open.addArgs(&.{b.fmt(
-            "{s}/Contents/MacOS/ghostty",
+            "{s}/Contents/MacOS/lumix",
             .{app_path},
         )});
 
@@ -151,10 +151,10 @@ pub fn init(
 
         // This overrides our default behavior and forces logs to show
         // up on stderr (in addition to the centralized macOS log).
-        open.setEnvironmentVariable("GHOSTTY_LOG", "1");
+        open.setEnvironmentVariable("LUMIX_LOG", "1");
 
         // Configure how we're launching
-        open.setEnvironmentVariable("GHOSTTY_MAC_LAUNCH_SOURCE", "zig_run");
+        open.setEnvironmentVariable("LUMIX_MAC_LAUNCH_SOURCE", "zig_run");
 
         if (b.args) |args| {
             open.addArgs(args);
@@ -183,18 +183,18 @@ pub fn init(
     };
 }
 
-pub fn install(self: *const Ghostty) void {
+pub fn install(self: *const Lumix) void {
     const b = self.copy.step.owner;
     b.getInstallStep().dependOn(&self.copy.step);
 }
 
-pub fn installXcframework(self: *const Ghostty) void {
+pub fn installXcframework(self: *const Lumix) void {
     const b = self.build.step.owner;
     b.getInstallStep().dependOn(&self.build.step);
 }
 
 pub fn addTestStepDependencies(
-    self: *const Ghostty,
+    self: *const Lumix,
     other_step: *std.Build.Step,
 ) void {
     other_step.dependOn(&self.xctest.step);

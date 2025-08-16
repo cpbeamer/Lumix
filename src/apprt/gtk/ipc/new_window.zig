@@ -9,22 +9,22 @@ const apprt = @import("../../../apprt.zig");
 // Use a D-Bus method call to open a new window on GTK.
 // See: https://wiki.gnome.org/Projects/GLib/GApplication/DBusAPI
 //
-// `ghostty +new-window` is equivalent to the following command (on a release build):
+// `lumix +new-window` is equivalent to the following command (on a release build):
 //
 // ```
-// gdbus call --session --dest com.mitchellh.ghostty --object-path /com/mitchellh/ghostty --method org.gtk.Actions.Activate new-window [] []
+// gdbus call --session --dest com.mitchellh.lumix --object-path /com/mitchellh/lumix --method org.gtk.Actions.Activate new-window [] []
 // ```
 //
-// `ghostty +new-window -e echo hello` would be equivalent to the following command (on a release build):
+// `lumix +new-window -e echo hello` would be equivalent to the following command (on a release build):
 //
 // ```
-// gdbus call --session --dest com.mitchellh.ghostty --object-path /com/mitchellh/ghostty --method org.gtk.Actions.Activate new-window-command '[<@as ["echo" "hello"]>]' []
+// gdbus call --session --dest com.mitchellh.lumix --object-path /com/mitchellh/lumix --method org.gtk.Actions.Activate new-window-command '[<@as ["echo" "hello"]>]' []
 // ```
 pub fn openNewWindow(alloc: Allocator, target: apprt.ipc.Target, value: apprt.ipc.Action.NewWindow) (Allocator.Error || std.posix.WriteError || apprt.ipc.Errors)!bool {
     const stderr = std.io.getStdErr().writer();
 
     // Get the appropriate bus name and object path for contacting the
-    // Ghostty instance we're interested in.
+    // Lumix instance we're interested in.
     const bus_name: [:0]const u8, const object_path: [:0]const u8 = switch (target) {
         .class => |class| result: {
             // Force the usage of the class specified on the CLI to determine the
@@ -37,8 +37,8 @@ pub fn openNewWindow(alloc: Allocator, target: apprt.ipc.Target, value: apprt.ip
             break :result .{ class, object_path };
         },
         .detect => switch (builtin.mode) {
-            .Debug, .ReleaseSafe => .{ "com.mitchellh.ghostty-debug", "/com/mitchellh/ghostty_debug" },
-            .ReleaseFast, .ReleaseSmall => .{ "com.mitchellh.ghostty", "/com/mitchellh/ghostty" },
+            .Debug, .ReleaseSafe => .{ "com.mitchellh.lumix-debug", "/com/mitchellh/lumix_debug" },
+            .ReleaseFast, .ReleaseSmall => .{ "com.mitchellh.lumix", "/com/mitchellh/lumix" },
         },
     };
     defer {

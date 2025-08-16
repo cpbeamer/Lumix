@@ -1,12 +1,12 @@
 //
-//  GhosttyTests.swift
-//  GhosttyTests
+//  LumixTests.swift
+//  LumixTests
 //
 //  Created by Mitchell Hashimoto on 7/9/25.
 //
 
 import Testing
-import GhosttyKit
+import LumixKit
 
 extension Tag {
     @Tag static var benchmark: Self
@@ -25,8 +25,8 @@ extension Tag {
 )
 struct BenchmarkTests {
     @Test func example() async throws {
-        ghostty_benchmark_cli(
+        lumix_benchmark_cli(
             "terminal-stream",
-            "--data=/Users/mitchellh/Documents/ghostty/bug.osc.txt")
+            "--data=/Users/mitchellh/Documents/lumix/bug.osc.txt")
     }
 }

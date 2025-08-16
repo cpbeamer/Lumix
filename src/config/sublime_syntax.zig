@@ -6,23 +6,23 @@ const Template = struct {
         \\%YAML 1.2
         \\---
         \\# See http://www.sublimetext.com/docs/syntax.html
-        \\name: Ghostty Config
+        \\name: Lumix Config
         \\file_extensions:
-        \\  - ghostty
-        \\scope: source.ghostty
+        \\  - lumix
+        \\scope: source.lumix
         \\
         \\contexts:
         \\  main:
         \\    # Comments
         \\    - match: '^\s*#.*$'
-        \\      scope: comment.line.number-sign.ghostty
+        \\      scope: comment.line.number-sign.lumix
         \\
         \\    # Keywords
         \\    - match: '\b(
     ;
     const footer =
         \\)\b'
-        \\      scope: keyword.other.ghostty
+        \\      scope: keyword.other.lumix
         \\
     ;
 };

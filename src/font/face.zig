@@ -61,7 +61,7 @@ pub const DesiredSize = struct {
     pub const getGObjectType = switch (build_config.app_runtime) {
         .gtk, .@"gtk-ng" => @import("gobject").ext.defineBoxed(
             DesiredSize,
-            .{ .name = "GhosttyFontDesiredSize" },
+            .{ .name = "LumixFontDesiredSize" },
         ),
 
         .none => void,

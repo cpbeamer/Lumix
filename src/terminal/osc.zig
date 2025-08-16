@@ -27,7 +27,7 @@ pub const Command = union(enum) {
     change_window_title: []const u8,
 
     /// Set the icon of the terminal window. The name of the icon is not
-    /// well defined, so this is currently ignored by Ghostty at the time
+    /// well defined, so this is currently ignored by Lumix at the time
     /// of writing this. We just parse it so that we don't get parse errors
     /// in the log.
     change_window_icon: []const u8,
@@ -204,7 +204,7 @@ pub const Command = union(enum) {
     };
 
     pub const ProgressReport = struct {
-        // sync with ghostty_terminal_osc_command_progressreport_state_e in include/ghostty.h
+        // sync with lumix_terminal_osc_command_progressreport_state_e in include/lumix.h
         pub const State = enum(c_int) {
             remove,
             set,
@@ -216,7 +216,7 @@ pub const Command = union(enum) {
         state: State,
         progress: ?u8 = null,
 
-        // sync with ghostty_terminal_osc_command_progressreport_s in include/ghostty.h
+        // sync with lumix_terminal_osc_command_progressreport_s in include/lumix.h
         pub const C = extern struct {
             state: c_int,
             progress: i8,
@@ -410,7 +410,7 @@ pub const Parser = struct {
         // adopted the ConEmu implementation but this causes bogus
         // notifications on iTerm2 compatible terminal emulators.
         //
-        // Ghostty supports both by disallowing ConEmu-specific commands
+        // Lumix supports both by disallowing ConEmu-specific commands
         // from being shown as desktop notifications.
         //
         // [1]: https://iterm2.com/documentation-escape-codes.html

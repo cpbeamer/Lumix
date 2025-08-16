@@ -18,7 +18,7 @@ struct CommandEntity: AppEntity {
     var action: String
 
     /// The underlying data model
-    let command: Ghostty.Command
+    let command: Lumix.Command
 
     /// A command identifier is a composite key based on the terminal and action.
     struct ID: Hashable {
@@ -44,7 +44,7 @@ struct CommandEntity: AppEntity {
 
     static var defaultQuery = CommandQuery()
 
-    init(_ command: Ghostty.Command, for terminal: TerminalEntity) {
+    init(_ command: Lumix.Command, for terminal: TerminalEntity) {
         self.id = .init(terminalId: terminal.id, actionKey: command.actionKey)
         self.command = command
         self.title = command.title
@@ -100,7 +100,7 @@ struct CommandQuery: EntityQuery {
 
         // Build a cache of terminals and their available commands
         // This avoids repeated command fetching for the same terminal
-        typealias Tuple = (terminal: TerminalEntity, commands: [Ghostty.Command])
+        typealias Tuple = (terminal: TerminalEntity, commands: [Lumix.Command])
         let commandMap: [TerminalEntity.ID: Tuple] =
             terminals.reduce(into: [:]) { result, terminal in
                 guard let commands = try? terminal.surfaceModel?.commands() else { return }

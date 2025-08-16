@@ -1,6 +1,6 @@
-//! GhosttyFrameData generates a compressed file and zig module which contains (and exposes) the
-//! Ghostty animation frames for use in `ghostty +boo`
-const GhosttyFrameData = @This();
+//! LumixFrameData generates a compressed file and zig module which contains (and exposes) the
+//! Lumix animation frames for use in `lumix +boo`
+const LumixFrameData = @This();
 
 const std = @import("std");
 const Config = @import("Config.zig");
@@ -12,7 +12,7 @@ exe: *std.Build.Step.Compile,
 /// The output path for the compressed framedata zig file
 output: std.Build.LazyPath,
 
-pub fn init(b: *std.Build) !GhosttyFrameData {
+pub fn init(b: *std.Build) !LumixFrameData {
     const exe = b.addExecutable(.{
         .name = "framegen",
         .root_module = b.createModule(.{
@@ -34,7 +34,7 @@ pub fn init(b: *std.Build) !GhosttyFrameData {
 }
 
 /// Add the "framedata" import.
-pub fn addImport(self: *const GhosttyFrameData, step: *std.Build.Step.Compile) void {
+pub fn addImport(self: *const LumixFrameData, step: *std.Build.Step.Compile) void {
     self.output.addStepDependencies(&step.step);
     step.root_module.addAnonymousImport("framedata", .{
         .root_source_file = self.output,
